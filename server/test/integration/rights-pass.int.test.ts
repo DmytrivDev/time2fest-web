@@ -124,7 +124,7 @@ describe('session pass fields (FR-ID-14, AC-1, AC-3, AC-4)', () => {
 });
 
 describe('holiday of a pass (FR-ID-15, AC-13 … AC-15, EC-12)', () => {
-  it('before and during → 2026-27; +1 s after the end → no pass; issued after the end → 2027-28', { timeout: 30_000 }, async () => {
+  it('a first-season pass lasts through the next holiday, then no pass; the next purchase → a new season', { timeout: 30_000 }, async () => {
     const g = await guest();
     await setClock(END() - 40 * 86_400_000);
     await passes().grantPass({ holder: { device: g.device, paymentEmail: testEmail('season') }, source: 'purchase', grantRef: ref() });
@@ -133,17 +133,23 @@ describe('holiday of a pass (FR-ID-15, AC-13 … AC-15, EC-12)', () => {
     await setClock(Date.parse('2027-01-01T00:00:00Z'));
     expect(await session(g.jar)).toMatchObject({ hasPass: true, passNight: '2026-27' });
 
+    // Owner 2027-01-01: a first-season pass also covers New Year 2027/28, so a second one is not sold for it.
     await setClock(END() + 1_000);
+    expect(await session(g.jar)).toMatchObject({ hasPass: true, passOn: 'device', passNight: '2026-27' });
+    const again = await passes().grantPass({ holder: { device: g.device, paymentEmail: testEmail('season') }, source: 'purchase', grantRef: ref() });
+    expect(again.kind).toBe('pass-owned');
+
+    await setClock(Date.parse('2028-12-02T00:00:00Z'));
     const after = await session(g.jar);
     expect(after).toMatchObject({ hasPass: false, passOn: null, devicePass: null });
     expect(after.passNight).toBeUndefined();
 
     // EC-12: the expired record stays, the next purchase is a second record for the next holiday, active at once.
     const next = await passes().grantPass({ holder: { device: g.device, paymentEmail: testEmail('season') }, source: 'purchase', grantRef: ref() });
-    expect(next.kind === 'granted' && next.pass.season).toBe('2027-28');
-    expect(await session(g.jar)).toMatchObject({ hasPass: true, passOn: 'device', passNight: '2027-28' });
+    expect(next.kind === 'granted' && next.pass.season).toBe('2028-29');
+    expect(await session(g.jar)).toMatchObject({ hasPass: true, passOn: 'device', passNight: '2028-29' });
     const rows = await pool.query('SELECT season FROM passes WHERE device_id = $1 ORDER BY issued_at', [g.device]);
-    expect(rows.rows.map((r: { season: string }) => r.season)).toEqual(['2026-27', '2027-28']);
+    expect(rows.rows.map((r: { season: string }) => r.season)).toEqual(['2026-27', '2028-29']);
     await setClock(Date.parse('2026-12-01T00:00:00Z'));
   });
 });

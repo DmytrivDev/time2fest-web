@@ -10,7 +10,7 @@
 
 | Produit | Prix | Ce que vous obtenez |
 |---|---|---|
-| Pass Nouvel An | $7, paiement unique | des fonctionnalités supplémentaires pour le Nouvel An 2026/27, de l’achat jusqu’au 30 novembre 2027 |
+| Pass Nouvel An | $7, paiement unique | des fonctionnalités supplémentaires pour les Nouvel An 2026/27 et 2027/28, de l’achat jusqu’au 15 janvier 2028 |
 | Pass Streamer | $19, paiement unique | tout ce que contient le Pass Nouvel An, plus une chaîne sur votre profil, votre propre image et une coche dans le chat, et une place dans l’onglet « Streamers », pour la même durée |
 
 Le contenu du Pass est décrit dans les [Conditions d’utilisation](/terms/) et sur la [page des tarifs](/pricing/). Les prix incluent les taxes applicables (comme la TVA). Il n’y a ni abonnement ni renouvellement automatique. Après la célébration 2026/27, le Pass est vendu jusqu’au 14 janvier 2027 inclus. Vous devez avoir 18 ans ou plus pour acheter.

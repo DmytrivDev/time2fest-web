@@ -4,7 +4,7 @@
 - **tab:** Terms of Use · **about:** how to use the site and the Pass
 - **updated:** 1 January 2027
 
-**In short.** Time2Fest is a free website for welcoming the New Year around the world as midnight moves across time zones. Watching is free for everyone. There are two paid products: the New Year Pass ($7) and the Streamer Pass ($19) - one-time payments, valid for New Year 2026/27 only, no subscription. Sign-in and Pass sales are already open (the Pass is sold by Creem, our merchant of record); chat and live streams open on 31 December 2026. Be kind in the chat: it is moderated, partly with the help of AI.
+**In short.** Time2Fest is a free website for welcoming the New Year around the world as midnight moves across time zones. Watching is free for everyone. There are two paid products: the New Year Pass ($7) and the Streamer Pass ($19) - one-time payments, valid for New Years 2026/27 and 2027/28 only, no subscription. Sign-in and Pass sales are already open (the Pass is sold by Creem, our merchant of record); chat and live streams open on 31 December 2026. Be kind in the chat: it is moderated, partly with the help of AI.
 
 ## About these terms {#about}
 
@@ -52,9 +52,9 @@ We place nothing on top of the video player, do not charge for watching and do n
 
 ## New Year Pass {#pass}
 
-The New Year Pass is a one-time purchase of **$7** (taxes included) that adds extra features for one celebration: New Year 2026/27. It is not a subscription and does not renew.
+The New Year Pass is a one-time purchase of **$7** (taxes included) that adds extra features for two New Years: 2026/27 and 2027/28. It is not a subscription and does not renew.
 
-The Pass is valid from purchase through **30 November 2027** (UTC). Streams, the celebration chat and reminders relate only to the celebration itself, which ended on 1 January 2027; after it, the Pass opens your journey on the map and the “My New Years” card. It does not cover other holidays. It is sold through **14 January 2027** (UTC).
+The Pass is valid from purchase through **15 January 2028** (UTC). The 2026/27 celebration ended on 1 January 2027; after it, the Pass opens your journey on the map, the “My New Years” card and a printable poster, and during the 2027/28 celebration the schedule, reminders and chat features will work again. The same applies to passes bought earlier. It does not cover other holidays. It is sold through **14 January 2027** (UTC).
 
 The Pass includes, as shown on the Pass page at the moment of purchase:
 

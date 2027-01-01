@@ -16,7 +16,7 @@
  *   active unattached pass is on its device (`maybeRemoveGuest`, shared with the retry job). Otherwise the guest stays
  *   for `auth-guest-prune`. Then `invalidateSubject` for both ids (AC-53).
  */
-import { firstOpenSeason } from '../domain/rights/passSeason';
+import { activeFrom } from '../domain/rights/passSeason';
 import { deviceOfSubject, LINK_RETRY_MAX_ATTEMPTS, type LinkRetryRow } from '../domain/auth/linkRetry';
 import { authOf, rightsOf, seasonCtxOf } from '../endpoints/deps';
 import type { Deps } from '../endpoints/types';
@@ -124,7 +124,7 @@ export async function guestHeld(deps: Deps, pool: SqlPool, guestId: string, devi
   const retry = await pool.query('SELECT 1 FROM auth_link_retries WHERE from_subject = $1 LIMIT 1', [guestId]);
   if (retry.rows.length > 0) return true;
   if (device === null || device === '') return false;
-  const open = firstOpenSeason(deps.clock.now(), seasonCtxOf(deps));
+  const open = activeFrom(deps.clock.now(), seasonCtxOf(deps));
   const pass = await pool.query(
     `SELECT 1 FROM passes WHERE device_id = $1 AND attached_user_id IS NULL AND revoked_at IS NULL AND erased_at IS NULL
        AND season >= $2 LIMIT 1`,

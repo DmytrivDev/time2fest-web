@@ -239,7 +239,7 @@ describe('документи', () => {
           fs.readFileSync(path.join(dir, `${id}.${locale}.md`), 'utf8'),
         );
         expect(doc.title, `${id}.${locale}`).toBeTruthy();
-        expect(doc.updated, `${id}.${locale}`).toMatch(/2026/);
+        expect(doc.updated, `${id}.${locale}`).toMatch(/202[67]/);
         expect(doc.short.length, `${id}.${locale}`).toBeGreaterThan(40);
         expect(doc.sections.length, `${id}.${locale}`).toBeGreaterThan(3);
         expect(new Set(doc.sections.map((s) => s.id)).size).toBe(doc.sections.length);

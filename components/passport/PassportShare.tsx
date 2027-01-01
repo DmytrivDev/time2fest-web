@@ -15,7 +15,9 @@ import type { PathPoint } from '@/lib/chat/authorPath';
 import { loadRoundFlags } from '@/lib/flags/roundFlags';
 import type { ShareRatio } from '@/lib/offers/shareImage';
 import { passportSvg, summarySvg, type SummaryText } from '@/lib/passport/summaryImage';
+import { giftCardSvg, posterPdf, posterSvg } from '@/lib/passport/memoryImage';
 import type { PassportStamp } from '@/lib/passport/passport';
+import { formatClock } from '@/lib/i18n/time';
 import { withBasePath } from '@/lib/i18n/basePath';
 
 export interface ShareSummary {
@@ -33,7 +35,8 @@ function useFlags(codes: readonly string[]): Record<string, string> {
   useEffect(() => {
     let alive = true;
     void loadRoundFlags(key.split(',').filter(Boolean)).then((f) => {
-      if (alive) setFlags(f);
+      // `''` - позначка «завантаження завершено»: прапор, якого не вдалося взяти, лишається сірим колом.
+      if (alive) setFlags({ ...f, '': '' });
     });
     return () => {
       alive = false;
@@ -99,17 +102,68 @@ function PassportCardShare({ data }: { data: ShareSummary }) {
   );
 }
 
+/** Картка-подарунок після свята: безплатно всім, хто має штампи (рішення власника 2027-01-01). */
+function GiftCardShare({ data }: { data: ShareSummary }) {
+  const t = useTranslations('passport.card');
+  const codes = [...new Set(data.rows.map((r) => r.flagCode))];
+  const flags = useFlags(codes);
+  const count = data.rows.length;
+  const text = { kicker: t('giftKicker'), line: t('giftLine', { count }), sub: t('giftSub'), brand: 'time2fest.com' };
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  return (
+    <ShareContent
+      url={`${origin}${withBasePath('/')}`}
+      svgFor={(ratio: ShareRatio) => giftCardSvg(ratio, text, count, codes, flags)}
+      ready={'' in flags}
+      shareText={t('giftShare')}
+      previewAlt={t('giftAlt', { cities: data.rows.map((r) => r.city).join(', ') })}
+      fileStem="time2fest-new-year-2027"
+      track={{ contentType: 'gift-card' }}
+    />
+  );
+}
+
+/** «Плакат для друку» (у пасі): PDF А3 збирається на клік у браузері. */
+export function usePoster() {
+  const t = useTranslations('passport.card');
+  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
+  const make = useCallback(
+    async (data: ShareSummary) => {
+      setState('busy');
+      try {
+        const [geo, flags, { savePdf }] = await Promise.all([
+          import('@/data/zonemap.json'),
+          loadRoundFlags([...new Set(data.rows.map((r) => r.flagCode))]),
+          import('@/lib/gift/certificate'),
+        ]);
+        const svg = posterSvg(
+          { kicker: t('posterTitle'), name: data.name, stats: data.stats, route: data.route, brand: 'Time2Fest · time2fest.com' },
+          { geometry: geo.default as unknown as ZoneMapGeometry, zoneStates: data.zoneStates, visited: data.rows.map((r) => ({ zoneId: r.zoneId, iso: r.countryIso })), points: data.points },
+          data.rows.map((r) => ({ city: r.city, country: r.country, flagCode: r.flagCode, time: formatClock(r.midnightMs) })),
+          flags,
+        );
+        savePdf(await posterPdf(svg, t('posterTitle')), 'time2fest-poster-2027');
+        setState('idle');
+      } catch {
+        setState('error');
+      }
+    },
+    [t],
+  );
+  return { state, make };
+}
+
 /** Відкрити «Поділитися шляхом» / «Поділитися паспортом» на місці чату (телефон — шторкою). */
 export function usePassportShare() {
   const overlay = useOverlay();
   const t = useTranslations('passport.card');
   return useCallback(
-    (kind: 'route' | 'passport', data: ShareSummary) =>
+    (kind: 'route' | 'passport' | 'gift', data: ShareSummary) =>
       overlay.open({
         id: SHARE_WINDOW_ID,
         kind: 'form',
-        title: kind === 'route' ? t('routeTitle') : t('passportTitle'),
-        content: kind === 'route' ? <RouteShare data={data} /> : <PassportCardShare data={data} />,
+        title: t(kind === 'route' ? 'routeTitle' : kind === 'gift' ? 'giftTitle' : 'passportTitle'),
+        content: kind === 'route' ? <RouteShare data={data} /> : kind === 'gift' ? <GiftCardShare data={data} /> : <PassportCardShare data={data} />,
       }),
     [overlay, t],
   );

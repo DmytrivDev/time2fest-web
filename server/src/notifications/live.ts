@@ -13,7 +13,7 @@
 import { DEFAULT_NOTIF_SETTINGS, NOTIF_STREAM_SWITCH, type NotifStreamClass } from '@time2fest/contracts';
 import { isInReminderWindow, HOWTO_BEFORE } from '@time2fest/rules/time';
 import { notifKeys } from '../domain/notifications/keys';
-import { firstOpenSeason, type SeasonCtx } from '../domain/rights/passSeason';
+import { coversSeasonSql, firstOpenSeason, type SeasonCtx } from '../domain/rights/passSeason';
 import type { Logger } from '../ports';
 import type { RightsQuery } from '../rights/ports';
 import type { MomentActionGroup, MomentActionRow } from '../scheduler/ports';
@@ -51,10 +51,10 @@ export interface LiveRunResult {
 export const PASS_HOLDERS_CTE = `
 WITH holders AS (
   SELECT x.attached_user_id::text AS subject FROM passes x
-   WHERE x.season = $2 AND x.attached_user_id IS NOT NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
+   WHERE ${coversSeasonSql('x.season', '$2')} AND x.attached_user_id IS NOT NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
   UNION
   SELECT u.id::text FROM users u JOIN passes x ON x.device_id = u.device_id
-   WHERE u.is_anonymous AND x.season = $2 AND x.attached_user_id IS NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
+   WHERE u.is_anonymous AND ${coversSeasonSql('x.season', '$2')} AND x.attached_user_id IS NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
 )`;
 const PAGE_SQL = `${PASS_HOLDERS_CTE}
 SELECT p.subject_id FROM profiles p

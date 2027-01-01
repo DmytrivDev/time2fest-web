@@ -152,6 +152,9 @@ describe('season transition (AC-30, AC-31, EC-5)', { timeout: 600_000 }, () => {
     const key = passSeason(FEB15, ctx);
     expect(key).toBe(NEW);
     expect(isActive({ season: key }, Date.parse('2028-01-01T00:00:00Z'), ctx)).toBe(true);
-    expect(isActive({ season: passSeason(Date.parse('2026-12-20T00:00:00Z'), ctx) }, FEB15, ctx)).toBe(false);
+    // Owner 2027-01-01: a first-season pass also covers the next New Year, and ends with it.
+    const first = { season: passSeason(Date.parse('2026-12-20T00:00:00Z'), ctx) };
+    expect(isActive(first, FEB15, ctx)).toBe(true);
+    expect(isActive(first, Date.parse('2029-01-01T00:00:00Z'), ctx)).toBe(false);
   });
 });

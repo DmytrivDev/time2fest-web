@@ -39,17 +39,20 @@ describe('pass holiday (FR-ID-15)', () => {
   });
 
   it('active until the end of its holiday; +1 s after the end inactive (AC-15)', () => {
-    const pass = { season: '2026-27' };
-    expect(isActive(pass, END - 1, ctx)).toBe(true);
-    expect(isActive(pass, END, ctx)).toBe(false);
-    expect(isActive(pass, END + 1000, ctx)).toBe(false);
+    // The first season's pass covers two holidays (rights-first-season.test.ts); every other one ends with its own.
+    const pass = { season: '2027-28' };
+    const end = seasonEndMs('2027-28', ctx);
+    expect(isActive(pass, end - 1, ctx)).toBe(true);
+    expect(isActive(pass, end, ctx)).toBe(false);
+    expect(isActive(pass, end + 1000, ctx)).toBe(false);
     expect(isActive({ season: '2026-27', revokedAt: END - DAY }, END - 1, ctx)).toBe(false);
     expect(isActive({ season: '2026-27', erasedAt: END - DAY }, END - 1, ctx)).toBe(false);
   });
 
   it('expired pass + next purchase → the next one is active (EC-12)', () => {
-    const now = END + DAY;
+    const now = seasonEndMs('2027-28', ctx) + DAY;
     expect(isActive({ season: '2026-27' }, now, ctx)).toBe(false);
+    expect(isActive({ season: '2027-28' }, now, ctx)).toBe(false);
     expect(isActive({ season: passSeason(now, ctx) }, now, ctx)).toBe(true);
   });
 });

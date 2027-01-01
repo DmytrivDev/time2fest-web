@@ -15,7 +15,7 @@ export function svgDataUrl(svg: string): string {
 }
 
 /** SVG → PNG через canvas (лише в браузері). Відхиляється, якщо картинку не вдалося намалювати. */
-export function svgToPngBlob(svg: string, width: number, height: number): Promise<Blob> {
+export function svgToPngBlob(svg: string, width: number, height: number, type: 'image/png' | 'image/jpeg' = 'image/png'): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -26,7 +26,7 @@ export function svgToPngBlob(svg: string, width: number, height: number): Promis
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('canvas');
         ctx.drawImage(img, 0, 0, width, height);
-        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('blob'))), 'image/png');
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('blob'))), type, 0.92);
       } catch (err) {
         reject(err instanceof Error ? err : new Error('canvas'));
       }

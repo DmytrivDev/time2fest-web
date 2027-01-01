@@ -13,6 +13,7 @@ import NextLink from 'next/link';
 import { useId, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon, type IconName } from '@/components/primitives/Icon';
+import { PassMark } from '@/components/primitives/PassMark';
 import { Reveal } from '@/components/primitives/Reveal';
 import { usePassOffer } from '@/components/streamers/usePassOffer';
 import s from './pass.module.css';
@@ -129,6 +130,35 @@ function MiniCard() {
   );
 }
 
+/** Після свята (власник 2027-01-01): наступний Новий рік у ціні, плакат, позначка першого сезону. */
+function MiniNote({ k }: { k: 'next' | 'poster' }) {
+  const t = useTranslations('pass.perks.mini');
+  return (
+    <div aria-hidden="true" className={s.miniCard}>
+      <span className={s.miniCardEyebrow}>{t(`${k}Eyebrow`)}</span>
+      <span className={s.miniCardTitle}>{t(`${k}Title`)}</span>
+    </div>
+  );
+}
+const MiniNext = () => <MiniNote k="next" />;
+const MiniPoster = () => <MiniNote k="poster" />;
+
+function MiniFirst() {
+  const t = useTranslations('pass.perks.mini');
+  return (
+    <div aria-hidden="true" className={s.mini}>
+      <div className={cn(s.miniMsg, s.miniMine)}>
+        <span className={s.miniNick}>
+          <MiniFlag bg={UA} />
+          {t('nick')}
+          <PassMark />
+        </span>
+        <span>{t('msg2')}</span>
+      </div>
+    </div>
+  );
+}
+
 /** Переклад і «Тобі відповіли» — два приклади в ряд (останній пункт вітрини, рішення власника 2026-10-30). */
 function MiniChatx() {
   const t = useTranslations('pass.perks.mini');
@@ -178,7 +208,7 @@ export const PASS_PERKS: {
  * Знижку −50% на «Перший ряд» прибрано разом із рядом (рішення власника 2026-11-12).
  */
 const SHOWCASE_PERKS: {
-  key: 'chat' | 'schedule' | 'quiet' | 'card' | 'chatx';
+  key: 'chat' | 'schedule' | 'quiet' | 'card' | 'chatx' | 'next' | 'poster' | 'first';
   icon: IconName;
   Preview: () => React.JSX.Element;
 }[] = [
@@ -188,8 +218,15 @@ const SHOWCASE_PERKS: {
   { key: 'chatx', icon: 'translate', Preview: MiniChatx },
   { key: 'card', icon: 'card', Preview: MiniCard },
 ];
+const AFTER_PERKS: typeof SHOWCASE_PERKS = [
+  { key: 'card', icon: 'card', Preview: MiniCard },
+  { key: 'next', icon: 'calendar', Preview: MiniNext },
+  { key: 'poster', icon: 'map', Preview: MiniPoster },
+  { key: 'first', icon: 'ticket', Preview: MiniFirst },
+  { key: 'chatx', icon: 'translate', Preview: MiniChatx },
+];
 /** Після свята - лише те, що ще працює, картка першою: графік з нагадуваннями й тихий режим були на саме свято. */
-const SHOWN_PERKS = PASS_AFTER ? (['card', 'chat', 'chatx'] as const).flatMap((k) => SHOWCASE_PERKS.filter((x) => x.key === k)) : SHOWCASE_PERKS;
+const SHOWN_PERKS = PASS_AFTER ? AFTER_PERKS : SHOWCASE_PERKS;
 
 type PerkKey = (typeof SHOWCASE_PERKS)[number]['key'];
 
@@ -255,7 +292,7 @@ export function PassPerksShowcase() {
   const compare = useCompare();
   const uid = useId();
   const [active, setActive] = useState<PerkKey>(PASS_AFTER ? 'card' : 'schedule');
-  const current = SHOWCASE_PERKS.find((p) => p.key === active);
+  const current = SHOWN_PERKS.find((p) => p.key === active);
   return (
     <section
       id="perks"

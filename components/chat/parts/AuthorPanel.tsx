@@ -17,7 +17,7 @@
  * «Поскаржитись» (правка власника 2026-11-10): на місці кнопки підтвердження
  * «Дякуємо, скаргу передано» (той самий текст, що з меню повідомлення; `role="status"` — зчитувач озвучує).
  */
-import { PASS_PROMOTED } from '@/lib/pass/sale';
+import { PASS_AFTER, PASS_PROMOTED } from '@/lib/pass/sale';
 import { Collapsible as Radix } from 'radix-ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -110,6 +110,7 @@ export function AuthorPanel({
   const chatT = useTranslations('chat');
   const w = useTranslations('windows.author');
   const ts = useTranslations('streamer.chat');
+  const tb = useTranslations('primitives.badge');
   const offers = useTranslations('offers');
   const common = useTranslations('common');
   const column = useChatColumn();
@@ -196,7 +197,7 @@ export function AuthorPanel({
                   <i aria-hidden="true">
                     <Icon name="ticket" size={12} className="[stroke-width:2.4]" />
                   </i>
-                  {streamer ? ts('passLabel') : t('passLabel')}
+                  {streamer ? ts('passLabel') : PASS_AFTER ? tb('firstSeasonName') : t('passLabel')}
                 </span>
               ) : null}
             </div>

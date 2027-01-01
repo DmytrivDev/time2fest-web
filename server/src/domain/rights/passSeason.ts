@@ -56,6 +56,27 @@ export function passSeason(issuedAtMs: number, ctx: SeasonCtx): string {
   return firstOpenSeason(issuedAtMs, ctx);
 }
 
+/**
+ * The first season's pass also covers the NEXT New Year (owner 2027-01-01: «наступний Новий рік уже в ціні»; every pass of
+ * the first season, also the ones bought before). New passes are still issued for the open holiday.
+ */
+export const FIRST_SEASON = '2026-27';
+
+/** The earliest season whose passes are active at `atMs` (a pass is active iff `season >= activeFrom`). */
+export function activeFrom(atMs: number, ctx: SeasonCtx): string {
+  const open = firstOpenSeason(atMs, ctx);
+  return open === nextSeasonKey(FIRST_SEASON) ? FIRST_SEASON : open;
+}
+
+/** When a pass of `key` stops being active: the end of its holiday, of the next one for the first season. */
+export function passEndMs(key: string, ctx: SeasonCtx): number {
+  return seasonEndMs(key === FIRST_SEASON ? nextSeasonKey(key) : key, ctx);
+}
+
+/** SQL: a pass of `column` covers the holiday in the parameter `param` (the same rule for the exact-season queries). */
+export const coversSeasonSql = (column: string, param: string): string =>
+  `(${column} = ${param} OR (${column} = '${FIRST_SEASON}' AND ${param} = '${nextSeasonKey(FIRST_SEASON)}'))`;
+
 export interface PassTimes {
   readonly season: string;
   readonly revokedAt?: number | null;
@@ -65,5 +86,5 @@ export interface PassTimes {
 /** Active at `now`: not revoked, not erased, its holiday has not ended. */
 export function isActive(pass: PassTimes, now: number, ctx: SeasonCtx): boolean {
   if (pass.revokedAt != null || pass.erasedAt != null) return false;
-  return now < seasonEndMs(pass.season, ctx);
+  return now < passEndMs(pass.season, ctx);
 }

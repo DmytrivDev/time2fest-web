@@ -10,7 +10,7 @@
 
 | Product | Price | What you get |
 |---|---|---|
-| New Year Pass | $7, one-time | extra features for New Year 2026/27, from purchase through 30 November 2027 |
+| New Year Pass | $7, one-time | extra features for New Years 2026/27 and 2027/28, from purchase through 15 January 2028 |
 | Streamer Pass | $19, one-time | everything in the New Year Pass, plus a channel on your profile, your own picture and a tick in the chat, and a place in the “Streamers” tab - for the same period |
 
 What the Pass includes is described in the [Terms of Use](/terms/) and on the [pricing page](/pricing/). Prices include applicable taxes (such as VAT). There are no subscriptions and no automatic renewals. After the 2026/27 celebration the Pass is sold through 14 January 2027. You must be 18 or older to buy.

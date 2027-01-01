@@ -14,7 +14,7 @@
  * "Now" is the server's season clock, never the client. Emails are never logged.
  */
 import { grantRefSql } from '../domain/payments/grantRef';
-import { firstOpenSeason, passSeason, type SeasonCtx } from '../domain/rights/passSeason';
+import { activeFrom, passSeason, type SeasonCtx } from '../domain/rights/passSeason';
 import { passView, type PassView } from '../domain/rights/passView';
 import type { PassEventReason, PassEventTarget } from './events';
 import type { RightsDb, RightsQuery } from './ports';
@@ -113,8 +113,8 @@ function holderTargets(p: PassRecord): PassEventTarget[] {
 }
 
 export function createPassService(deps: PassServiceDeps): PassService {
-  /** The earliest holiday still open at `now`: a pass is active iff `season >= open` (keys sort as text). */
-  const openSeason = (): string => firstOpenSeason(deps.now(), deps.season());
+  /** A pass is active iff `season >= open` (keys sort as text); a first-season pass also through the next holiday. */
+  const openSeason = (): string => activeFrom(deps.now(), deps.season());
 
   async function byGrantRef(db: RightsQuery, grantRef: string): Promise<PassRecord | null> {
     const res = await db.query<Row>(`SELECT ${COLUMNS} FROM passes WHERE grant_ref = $1`, [grantRef]);
@@ -184,7 +184,7 @@ export function createPassService(deps: PassServiceDeps): PassService {
     if ('account' in input.holder) {
       const account = input.holder.account;
       if (!UUID.test(account)) throw new Error('rights: account id is not a uuid');
-      const own = await db.query(`SELECT 1 FROM passes WHERE attached_user_id = $1::uuid AND season = $2 AND ${ACTIVE}`, [account, season]);
+      const own = await db.query(`SELECT 1 FROM passes WHERE attached_user_id = $1::uuid AND season >= $2 AND ${ACTIVE}`, [account, openSeason()]);
       if (own.rowCount > 0) return { kind: 'pass-owned' };
       try {
         inserted = (
@@ -209,7 +209,7 @@ export function createPassService(deps: PassServiceDeps): PassService {
         if (email !== '') await q.query(`SELECT pg_advisory_xact_lock(hashtext('t2f-pass-email:' || $1))`, [email]);
         // A concurrent grant with the same `grantRef` committed while we waited: the same pass (re-read below).
         if (await byGrantRef(q, input.grantRef)) return undefined;
-        const onDevice = await q.query(`SELECT 1 FROM passes WHERE device_id = $1 AND season = $2 AND ${UNATTACHED}`, [device, season]);
+        const onDevice = await q.query(`SELECT 1 FROM passes WHERE device_id = $1 AND season >= $2 AND ${UNATTACHED}`, [device, openSeason()]);
         if (onDevice.rowCount > 0 || (await passOwnedByEmail(email, q))) return 'owned';
         return (
           await q.query<Row>(

@@ -10,7 +10,7 @@
 
 | Producto | Precio | Qué obtiene |
 |---|---|---|
-| Pase de Año Nuevo | $7, pago único | funciones adicionales para el Año Nuevo 2026/27, desde la compra hasta el 30 de noviembre de 2027 |
+| Pase de Año Nuevo | $7, pago único | funciones adicionales para los Años Nuevos 2026/27 y 2027/28, desde la compra hasta el 15 de enero de 2028 |
 | Pase de streamer | $19, pago único | todo lo del Pase de Año Nuevo y, además, un canal en su perfil, su propia imagen y una marca en el chat, y un lugar en la pestaña «Streamers», durante el mismo periodo |
 
 Lo que incluye el Pase se describe en los [Términos de uso](/terms/) y en la [página de precios](/pricing/). Los precios incluyen los impuestos aplicables (como el IVA). No hay suscripciones ni renovaciones automáticas. Después de la celebración 2026/27, el Pase se vende hasta el 14 de enero de 2027 inclusive. Debe tener 18 años o más para comprar.

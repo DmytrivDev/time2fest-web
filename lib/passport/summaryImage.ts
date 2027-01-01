@@ -9,8 +9,8 @@ import { pointToPercent } from '@/lib/map/model';
 import type { PathPoint } from '@/lib/chat/authorPath';
 import { SHARE_SIZE, type ShareRatio } from '@/lib/offers/shareImage';
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const FONT = "font-family=\"Manrope, 'Segoe UI', Arial, sans-serif\"";
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const FONT = "font-family=\"Manrope, 'Segoe UI', Arial, sans-serif\"";
 const ZONE_FILL = { past: '#2a2a2f', live: '#7a3236', next: '#4f3a2c', future: '#4f3a2c' } as const;
 
 export interface SummaryText {

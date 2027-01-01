@@ -55,7 +55,8 @@ import { BIG_POSTCARD_ID, BigPostcard } from './BigPostcard';
 import { FlagStrip } from './FlagStrip';
 import { PassportHowTo } from './PassportHowTo';
 import { PathLock } from './PathLock';
-import { usePassportShare } from './PassportShare';
+import { usePassportShare, usePoster } from './PassportShare';
+import { PASS_AFTER } from '@/lib/pass/sale';
 import s from './passport.module.css';
 import { useHasPass, useProfile, useSchedule } from '@/lib/api/hooks/auth';
 import { useSitePath } from '@/lib/auth/paths';
@@ -96,6 +97,9 @@ export function PassportPage({
   const myVotes = useMyVotes();
   const overlay = useOverlay();
   const share = usePassportShare();
+  const poster = usePoster();
+  const tCard = useTranslations('passport.card');
+  const tBadge = useTranslations('primitives.badge');
   // Адреси сторінок — мовою сторінки на передстартовому сайті (`lib/prelaunch/paths.ts`), на сайті свята — як є.
   const sitePath = useSitePath();
   const zoneHref = (zoneId: string) => `${sitePath('countries')}?zone=${encodeURIComponent(zoneId)}`;
@@ -321,7 +325,7 @@ export function PassportPage({
               {name}
               {hasPass ? (
                 <span className={s.passBadge}>
-                  {t('passBadge')}
+                  {PASS_AFTER ? tBadge('firstSeasonName') : t('passBadge')}
                   <Icon name="check" size={12} strokeWidth={2.6} />
                 </span>
               ) : null}
@@ -440,10 +444,43 @@ export function PassportPage({
                 <Icon name="passport" size={18} />
                 {tMap('sharePassport')}
               </button>
+              {PASS_AFTER ? (
+                <button
+                  type="button"
+                  disabled={!rows.length || poster.state === 'busy'}
+                  aria-busy={poster.state === 'busy'}
+                  onClick={() => void poster.make(shareData)}
+                  className={cn('t2f-focus t2f-press', s.btnSecondary)}
+                  data-action="poster"
+                >
+                  <Icon name="map" size={18} />
+                  {poster.state === 'busy' ? tCard('posterBusy') : tCard('poster')}
+                </button>
+              ) : null}
             </div>
+            {poster.state === 'error' ? (
+              <p role="alert" className={s.sub}>
+                {tCard('posterError')}
+              </p>
+            ) : null}
           </>
         ) : null}
       </section>
+
+      {PASS_AFTER && rows.length ? (
+        <section id="card" className={s.box} aria-labelledby="passport-gift" data-passport-gift="" style={{ scrollMarginTop: '5rem' }}>
+          <h2 id="passport-gift" className={s.h2}>
+            {tCard('giftTitle')}
+          </h2>
+          <p className={s.sub}>{tCard('giftLead')}</p>
+          <div className={s.shareRow}>
+            <button type="button" onClick={() => share('gift', shareData)} className={cn('t2f-focus t2f-press', s.btnCoral)} data-action="share-gift">
+              <Icon name="share" size={18} />
+              {tCard('giftBtn')}
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="passport-stamps" className={s.stamps}>
         <div className={s.stampsHead}>

@@ -42,7 +42,10 @@
       "countMax": "99+",
       "yourMidnight": "tu medianoche",
       "you": "Tú",
-      "verifiedShort": "Verificado"
+      "verifiedShort": "Verificado",
+      "firstSeason": "Temp. 1",
+      "firstSeasonFull": "Primera temporada de Time2Fest · Pase de Año Nuevo",
+      "firstSeasonName": "Primera temporada"
     },
     "chip": {
       "zoneLive": "ahora",
@@ -184,7 +187,7 @@
     "pass": {
       "title": "Pase de Año Nuevo",
       "active": "activo",
-      "activeNight": "Pase válido para el Año Nuevo {night} · programa, insignia en el chat, modo silencioso",
+      "activeNight": "Pase válido hasta el 15 de enero de 2028 · programa, insignia en el chat, modo silencioso",
       "inactive": "inactivo",
       "off": "desactivado",
       "refundedText": "Pago reembolsado, pase desactivado",
@@ -1889,7 +1892,9 @@
       "card": "La tarjeta «Mis Años Nuevos» con todos tus sellos para compartir",
       "passport": "Mi pasaporte",
       "buy": "Conseguir el pase · {price}",
-      "note": "La fiesta ha terminado, así que ya no necesitarás los recordatorios ni el horario. El pase abre tu recorrido en el mapa y la tarjeta «Mis Años Nuevos». Funciona hasta el 30 de noviembre de 2027."
+      "note": "El pase abre tu recorrido en el mapa, la tarjeta «Mis Años Nuevos» y un póster para imprimir. El próximo Año Nuevo, 2027/28, ya está incluido: el pase funciona hasta el 15 de enero de 2028.",
+      "next": "El próximo Año Nuevo, 2027/28, ya está incluido",
+      "extras": "Un póster de tu recorrido para imprimir y la insignia «Primera temporada»"
     }
   },
   "pass": {
@@ -1918,10 +1923,10 @@
       "back": "Ir al inicio",
       "title": "Pase de Año Nuevo",
       "priceNote": "pago único para toda la temporada · sin suscripción",
-      "activeNote": "hasta el final de la temporada 2026/27",
-      "lead": "Vale hasta el 30 de noviembre de 2027: tu recorrido en el mapa y la tarjeta «Mis Años Nuevos» se quedan contigo después de la fiesta",
+      "activeNote": "hasta el 15 de enero de 2028",
+      "lead": "Tu recorrido en el mapa, una tarjeta y un póster de recuerdo, y el próximo Año Nuevo, 2027/28, ya incluido",
       "active": "Activo",
-      "activeNight": "Pase válido para el Año Nuevo {night}",
+      "activeNight": "Pase válido hasta el 15 de enero de 2028",
       "ticketLabel": "Pase de Año Nuevo 2026/27",
       "buyTitle": "Conseguir el pase"
     },
@@ -1974,16 +1979,16 @@
       "activeEyebrow": "Temporada 2026/27",
       "activeEyebrowNight": "Año Nuevo {night}",
       "activeTitle": "Tu pase ya está activo",
-      "activeText": "Hasta el final de la temporada 2026/27. Comprado el {date} con <b>{email}</b>: no hace falta comprarlo otra vez.",
+      "activeText": "Hasta el 15 de enero de 2028. Comprado el {date} con <b>{email}</b>: no hace falta comprarlo otra vez.",
       "activeTextNight": "Comprado el {date} con <b>{email}</b>: no hace falta comprarlo otra vez.",
-      "activeTextDevice": "Hasta el final de la temporada 2026/27: no hace falta comprarlo otra vez.",
-      "activeTextDeviceNight": "Pase válido para el Año Nuevo {night}: no hace falta comprarlo otra vez.",
+      "activeTextDevice": "Hasta el 15 de enero de 2028: no hace falta comprarlo otra vez.",
+      "activeTextDeviceNight": "Pase válido hasta el 15 de enero de 2028: no hace falta comprarlo otra vez.",
       "toHome": "Ir al inicio",
       "passport": "Mi pasaporte de Años Nuevos",
       "sending": "Enviando…",
       "deviceNote": "El pase funciona en este dispositivo. Inicia sesión y lo tendrás en todos tus dispositivos.",
       "deviceSignIn": "Iniciar sesión con un código",
-      "activeTextGuestDevice": "Hasta el final de la temporada 2026/27. Pagado el {date} con <b>{email}</b>: el pase funciona en este dispositivo.",
+      "activeTextGuestDevice": "Hasta el 15 de enero de 2028. Pagado el {date} con <b>{email}</b>: el pase funciona en este dispositivo.",
       "activeTextGuestDeviceNight": "Pagado el {date} con <b>{email}</b>: el pase funciona en este dispositivo.",
       "startFailedTitle": "No se ha podido abrir el pago",
       "startFailedText": "No se ha cobrado nada: la página de pago no se ha abierto. Revisa tu conexión e inténtalo de nuevo.",
@@ -2022,7 +2027,11 @@
         "trFrom": "del portugués · Original",
         "replied": "Te han respondido",
         "replyNick": "Amira:",
-        "replyText": "«¡Feliz Año Nuevo también para ti, Olena!»"
+        "replyText": "«¡Feliz Año Nuevo también para ti, Olena!»",
+        "nextEyebrow": "AÑO NUEVO · 2027/28",
+        "nextTitle": "Ya en tu pase",
+        "posterEyebrow": "PÓSTER · A3",
+        "posterTitle": "Mi Año Nuevo 2027"
       },
       "free": "Todas las transmisiones y el chat son gratis para todos. El pase añade esto:",
       "without": "Sin pase",
@@ -2043,12 +2052,24 @@
       "groupNow": "Disponible de inmediato",
       "groupNowItems": "Ajustes de notificaciones · Tu propio programa de la fiesta · Tu plan en el mapa",
       "groupLater": "Desde el 31.12",
-      "groupLaterItems": "Insignia en el chat y recorrido visible · Modo silencioso del chat · Traducción de mensajes y notificaciones del chat · Tarjeta «Mis Años Nuevos»"
+      "groupLaterItems": "Insignia en el chat y recorrido visible · Modo silencioso del chat · Traducción de mensajes y notificaciones del chat · Tarjeta «Mis Años Nuevos»",
+      "next": "El próximo Año Nuevo, incluido",
+      "nextWithout": "Solo el que ya pasó",
+      "nextWith": "2026/27 y 2027/28",
+      "nextText": "El pase también funcionará en el Año Nuevo 2027/28: tu programa, los recordatorios, el modo silencioso y la traducción del chat. No hace falta comprarlo otra vez.",
+      "poster": "Póster de tu recorrido para imprimir",
+      "posterWithout": "No hay",
+      "posterWith": "PDF A3 para imprimir",
+      "posterText": "Tu nombre, tu recorrido en el mapa y todas las ciudades donde recibiste el Año Nuevo 2027. Un PDF que puedes imprimir y colgar en la pared.",
+      "first": "La insignia «Primera temporada»",
+      "firstWithout": "Solo tu nombre",
+      "firstWith": "Una insignia para siempre",
+      "firstText": "Junto a tu nombre en el chat y en tu pasaporte se ve que estás con Time2Fest desde la primera temporada. Se queda contigo en los próximos años."
     },
     "faq": {
       "title": "Preguntas y respuestas",
       "q1": "¿Es una suscripción? ¿Me cobrarán otra vez?",
-      "a1": "No. El pase se paga una sola vez y vale toda la temporada 2026/27; no hay cobros automáticos.",
+      "a1": "No. El pase se paga una sola vez y vale para dos Años Nuevos, 2026/27 y 2027/28; no hay cobros automáticos.",
       "q3": "¿Cómo recupero mi dinero?",
       "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te devolvemos el precio íntegro por cualquier motivo, aunque ya hayas usado el pase. Un pago erróneo (un segundo pase para la misma cuenta o correo, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva; eliminar la cuenta no reembolsa el pago por sí solo. Detalles en «Pagos y reembolsos».",
       "q4": "¿Se puede regalar el pase?",
@@ -2415,7 +2436,19 @@
       "passportTitle": "Compartir el pasaporte",
       "shareText": "Mis Años Nuevos 2027: {countries} · {continents}",
       "previewAlt": "Tarjeta «Mis Años Nuevos»: mapa del recorrido, {route}",
-      "previewAltPassport": "Tarjeta del pasaporte: {cities}"
+      "previewAltPassport": "Tarjeta del pasaporte: {cities}",
+      "giftTitle": "Tu tarjeta de regalo",
+      "giftKicker": "AÑO NUEVO 2027",
+      "giftLine": "{count, plural, one {Año Nuevo} other {Años Nuevos}} en una sola fiesta",
+      "giftSub": "junto a Time2Fest",
+      "giftShare": "Mi Año Nuevo 2027 en Time2Fest",
+      "giftAlt": "Tarjeta: Año Nuevo 2027, {cities}",
+      "poster": "Póster para imprimir",
+      "posterBusy": "Preparando el póster…",
+      "posterError": "No se pudo crear el póster. Inténtalo otra vez.",
+      "posterTitle": "Mi Año Nuevo 2027",
+      "giftBtn": "Conseguir la tarjeta",
+      "giftLead": "Un regalo nuestro: una tarjeta con tus Años Nuevos para compartir con tus amigos."
     },
     "big": {
       "title": "Postal",
@@ -3370,7 +3403,7 @@
       },
       "pass": {
         "faq": {
-          "a1": "No. El pase se paga una sola vez y vale para el Año Nuevo {season}; no hay cobros automáticos.",
+          "a1": "No. El pase se paga una sola vez y vale para este Año Nuevo y el próximo; no hay cobros automáticos.",
           "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te devolvemos el precio íntegro por cualquier motivo, aunque ya hayas usado el pase. Un pago erróneo (un segundo pase para la misma cuenta o correo, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva; eliminar la cuenta no reembolsa el pago por sí solo. Detalles en «Pagos y reembolsos»."
         },
         "page": {
@@ -3407,7 +3440,7 @@
         "priceNote": "pago único, para el Año Nuevo {season} · sin suscripción"
       },
       "auth": {
-        "passRow": "<b>¿Aún sin pase?</b> {price} una sola vez, para el Año Nuevo {season}"
+        "passRow": "<b>¿Aún sin pase?</b> {price} una sola vez, para este Año Nuevo y el próximo"
       },
       "player": {
         "scene": {
@@ -3479,7 +3512,7 @@
       "paySellerL": "Vendedor",
       "paySellerV": "Creem, Merchant of Record: cobra el pago en su página de pago segura, emite el recibo y gestiona los impuestos. Nunca vemos los datos de tu tarjeta",
       "payValidL": "Validez",
-      "payValidV": "Año Nuevo {season}: desde la compra hasta el 30 de noviembre de {year}",
+      "payValidV": "Desde la compra hasta el 15 de enero de 2028: este Año Nuevo y el próximo",
       "payAgeL": "Edad",
       "payAgeV": "Para comprar debes tener 18 años o más",
       "refundTitle": "Reembolso durante 30 días, sin dar motivos.",
@@ -3816,7 +3849,7 @@
       "activating": "Activando…",
       "notYou": "¿No eres tú?",
       "doneTitle": "El pase es tuyo - ¡Feliz Año Nuevo!",
-      "doneText": "El pase ya está en <b>{email}</b>. Vale hasta el 30 de noviembre de 2027.",
+      "doneText": "El pase ya está en <b>{email}</b>. Vale hasta el 15 de enero de 2028.",
       "toHome": "Inicio",
       "toPass": "Qué incluye el pase",
       "perks": "Qué incluye el pase",

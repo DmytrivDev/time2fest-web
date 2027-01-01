@@ -31,7 +31,7 @@ import { rightsDbOf } from './auth/pool';
 import { createPresenceRetention } from './presence/retention';
 import { createPrivacyRetentionJob } from './privacy/retention';
 import { celebrationWindow } from './domain/ops/schedule';
-import { seasonEndMs } from './domain/rights/passSeason';
+import { passEndMs } from './domain/rights/passSeason';
 import type { AppEnv, Deps } from './endpoints/types';
 import { createBackupJob, type BackupDeps } from './ops/backup';
 import { keyIdOf, parseBackupKey } from './ops/backupFormat';
@@ -200,7 +200,7 @@ export function opsRunnerDepsOf(deps: Deps, ops: OpsWiring, payload: () => Promi
         }
         return celebrationWindow(zones, now);
       },
-      seasonEnd: (key) => seasonEndMs(key, seasonCtxOf(deps)),
+      seasonEnd: (key) => passEndMs(key, seasonCtxOf(deps)),
       log: deps.log,
     }),
     realtimeProbe,

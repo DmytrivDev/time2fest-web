@@ -42,7 +42,10 @@
       "countMax": "99+",
       "yourMidnight": "your midnight",
       "you": "You",
-      "verifiedShort": "Verified"
+      "verifiedShort": "Verified",
+      "firstSeason": "Season 1",
+      "firstSeasonFull": "Time2Fest first season · New Year Pass",
+      "firstSeasonName": "First season"
     },
     "chip": {
       "zoneLive": "now",
@@ -184,7 +187,7 @@
     "pass": {
       "title": "New Year Pass",
       "active": "active",
-      "activeNight": "Pass valid for New Year {night} · schedule, chat badge, quiet mode",
+      "activeNight": "Pass valid until 15 January 2028 · schedule, chat badge, quiet mode",
       "inactive": "inactive",
       "off": "off",
       "refundedText": "Payment refunded, pass turned off",
@@ -1889,7 +1892,9 @@
       "card": "A “My New Years” card with all your stamps to share",
       "passport": "My passport",
       "buy": "Get the Pass · {price}",
-      "note": "The celebration is over, so you won’t need reminders or the schedule. The Pass opens your journey on the map and the “My New Years” card. It works until 30 November 2027."
+      "note": "The Pass opens your journey on the map, the “My New Years” card and a printable poster. The next New Year, 2027/28, is already included: the Pass works until 15 January 2028.",
+      "next": "The next New Year, 2027/28, is already included",
+      "extras": "A printable poster of your journey and the “First season” badge"
     }
   },
   "pass": {
@@ -1918,10 +1923,10 @@
       "back": "Back to home",
       "title": "New Year Pass",
       "priceNote": "one-time, for the whole season · no subscription",
-      "activeNote": "until the end of the 2026/27 season",
-      "lead": "Works until 30 November 2027: your journey on the map and the “My New Years” card stay with you after the celebration",
+      "activeNote": "until 15 January 2028",
+      "lead": "Your journey on the map, a card and a poster to keep - and the next New Year, 2027/28, is already included",
       "active": "Active",
-      "activeNight": "Pass valid for New Year {night}",
+      "activeNight": "Pass valid until 15 January 2028",
       "ticketLabel": "New Year Pass 2026/27",
       "buyTitle": "Get the Pass"
     },
@@ -1974,16 +1979,16 @@
       "activeEyebrow": "Season 2026/27",
       "activeEyebrowNight": "New Year {night}",
       "activeTitle": "Your Pass is already active",
-      "activeText": "Valid until the end of the 2026/27 season. Purchased on {date} with <b>{email}</b> — no need to buy it again.",
+      "activeText": "Valid until 15 January 2028. Purchased on {date} with <b>{email}</b> — no need to buy it again.",
       "activeTextNight": "Purchased on {date} with <b>{email}</b> — no need to buy it again.",
-      "activeTextDevice": "Valid until the end of the 2026/27 season — no need to buy it again.",
-      "activeTextDeviceNight": "Pass valid for New Year {night} — no need to buy it again.",
+      "activeTextDevice": "Valid until 15 January 2028 — no need to buy it again.",
+      "activeTextDeviceNight": "Pass valid until 15 January 2028 — no need to buy it again.",
       "toHome": "Back to home",
       "passport": "My New Year passport",
       "sending": "Sending…",
       "deviceNote": "The Pass works on this device. Sign in and it will be on all your devices.",
       "deviceSignIn": "Sign in with a code",
-      "activeTextGuestDevice": "Valid until the end of the 2026/27 season. Paid on {date} with <b>{email}</b> — the Pass works on this device.",
+      "activeTextGuestDevice": "Valid until 15 January 2028. Paid on {date} with <b>{email}</b> — the Pass works on this device.",
       "activeTextGuestDeviceNight": "Paid on {date} with <b>{email}</b> — the Pass works on this device.",
       "startFailedTitle": "Couldn’t open payment",
       "startFailedText": "You haven’t been charged: the payment page didn’t open. Check your connection and try again.",
@@ -2022,7 +2027,11 @@
         "trFrom": "from Portuguese · Original",
         "replied": "Someone replied to you",
         "replyNick": "Amira:",
-        "replyText": "“Happy New Year to you too, Olena!”"
+        "replyText": "“Happy New Year to you too, Olena!”",
+        "nextEyebrow": "NEW YEAR · 2027/28",
+        "nextTitle": "Already in your Pass",
+        "posterEyebrow": "POSTER · A3",
+        "posterTitle": "My New Year 2027"
       },
       "free": "All streams and chat are free for everyone. The Pass adds this:",
       "without": "Without the Pass",
@@ -2043,12 +2052,24 @@
       "groupNow": "Available immediately",
       "groupNowItems": "Notification settings · Your own celebration schedule · Your plan on the map",
       "groupLater": "From 31.12",
-      "groupLaterItems": "Chat badge and visible path · Quiet chat mode · Message translation and chat notifications · “My New Years” card"
+      "groupLaterItems": "Chat badge and visible path · Quiet chat mode · Message translation and chat notifications · “My New Years” card",
+      "next": "The next New Year is included",
+      "nextWithout": "Only the one that passed",
+      "nextWith": "2026/27 and 2027/28",
+      "nextText": "The Pass will also work for New Year 2027/28: your schedule, reminders, quiet mode and chat translation. No need to buy it again.",
+      "poster": "A printable poster of your journey",
+      "posterWithout": "None",
+      "posterWith": "A3 PDF to print",
+      "posterText": "Your name, your journey on the map and every city where you met New Year 2027. A PDF you can print and put on the wall.",
+      "first": "The “First season” badge",
+      "firstWithout": "Just your name",
+      "firstWith": "A badge for good",
+      "firstText": "Next to your name in the chat and in your passport, it shows you have been with Time2Fest since the first season. It stays with you in the years to come."
     },
     "faq": {
       "title": "Questions and answers",
       "q1": "Is it a subscription? Will I be charged again?",
-      "a1": "No. The Pass is paid once and works for the whole 2026/27 season — there are no automatic charges.",
+      "a1": "No. The Pass is paid once and works for two New Years, 2026/27 and 2027/28 — there are no automatic charges.",
       "q3": "How do I get a refund?",
       "a3": "Write to support@time2fest.com within 30 days of payment and we will refund the full price for any reason, even if you used the Pass. An erroneous payment (a second Pass for the same account or email, an amount that does not match the order) is refunded automatically. After a refund the Pass is turned off; deleting your account does not by itself refund the payment. Details are in “Payments & Refunds”.",
       "q4": "Can I give the Pass as a gift?",
@@ -2415,7 +2436,19 @@
       "passportTitle": "Share the passport",
       "shareText": "My New Years 2027: {countries} · {continents}",
       "previewAlt": "“My New Years” card: journey map, {route}",
-      "previewAltPassport": "Passport card: {cities}"
+      "previewAltPassport": "Passport card: {cities}",
+      "giftTitle": "Your gift card",
+      "giftKicker": "NEW YEAR 2027",
+      "giftLine": "{count, plural, one {New Year} other {New Years}} in one celebration",
+      "giftSub": "together with Time2Fest",
+      "giftShare": "My New Year 2027 on Time2Fest",
+      "giftAlt": "Card: New Year 2027, {cities}",
+      "poster": "Poster to print",
+      "posterBusy": "Preparing the poster…",
+      "posterError": "The poster could not be made. Try again.",
+      "posterTitle": "My New Year 2027",
+      "giftBtn": "Get the card",
+      "giftLead": "A gift from us: a card with your New Years to share with friends."
     },
     "big": {
       "title": "Postcard",
@@ -3372,7 +3405,7 @@
       },
       "pass": {
         "faq": {
-          "a1": "No. The Pass is paid once and works for New Year {season} — there are no automatic charges.",
+          "a1": "No. The Pass is paid once and works for this New Year and the next one — there are no automatic charges.",
           "a3": "Write to support@time2fest.com within 30 days of payment and we will refund the full price for any reason, even if you used the Pass. An erroneous payment (a second Pass for the same account or email, an amount that does not match the order) is refunded automatically. After a refund the Pass is turned off; deleting your account does not by itself refund the payment. Details are in “Payments & Refunds”."
         },
         "page": {
@@ -3410,7 +3443,7 @@
         "priceNote": "one-time, for New Year {season} · no subscription"
       },
       "auth": {
-        "passRow": "<b>No Pass yet?</b> {price} once, for New Year {season}"
+        "passRow": "<b>No Pass yet?</b> {price} once, for this New Year and the next one"
       }
     },
     "legal": {
@@ -3476,7 +3509,7 @@
       "paySellerL": "Seller",
       "paySellerV": "Creem, Merchant of Record: takes the payment on its secure checkout, issues your receipt and handles taxes. We never see your card details",
       "payValidL": "Valid",
-      "payValidV": "New Year {season}, from purchase until 30 November {year}",
+      "payValidV": "From purchase until 15 January 2028: this New Year and the next one",
       "payAgeL": "Age",
       "payAgeV": "You must be 18 or older to buy",
       "refundTitle": "Refund within 30 days, no reason needed.",
@@ -3813,7 +3846,7 @@
       "activating": "Activating…",
       "notYou": "Not you?",
       "doneTitle": "The pass is yours - Happy New Year!",
-      "doneText": "The pass is on <b>{email}</b>. It works until 30 November 2027.",
+      "doneText": "The pass is on <b>{email}</b>. It works until 15 January 2028.",
       "toHome": "Home",
       "toPass": "What's in the pass",
       "perks": "What's in the pass",
