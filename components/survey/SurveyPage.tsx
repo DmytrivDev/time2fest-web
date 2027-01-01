@@ -23,6 +23,7 @@ import { cn } from '@/components/primitives/cn';
 import { openSurvey, sendSurvey } from '@/lib/api/hooks/survey';
 import { useSitePath } from '@/lib/auth/paths';
 import { surveyFrom } from '@/lib/survey/link';
+import an from './anonymous.module.css';
 import s from './survey.module.css';
 
 const SCALE = [1, 2, 3, 4, 5] as const;
@@ -224,9 +225,9 @@ export function SurveyPage() {
           />
         </section>
         {state.account ? (
-          <label className={s.anon}>
+          <label className={an.anon}>
             <input type="checkbox" className={s.input} checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-            <span className={s.box} aria-hidden="true" />
+            <span className={an.box} aria-hidden="true" />
             <span>{t('anonymous.check')}</span>
           </label>
         ) : null}

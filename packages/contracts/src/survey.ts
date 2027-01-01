@@ -23,7 +23,7 @@ export type SurveyReason = (typeof SURVEY_REASONS)[number];
 /** How many stamps, as an anonymous answer keeps it: the number a band starts from (0, 1, 2-5, 6-15, 16 and more). */
 export const SURVEY_BANDS = ['0', '1', '2', '6', '16'] as const;
 export type SurveyBand = (typeof SURVEY_BANDS)[number];
-export const surveyBandOf = (stamps: number): SurveyBand => SURVEY_BANDS.findLast((b) => stamps >= Number(b)) ?? '0';
+export const surveyBandOf = (stamps: number): SurveyBand => [...SURVEY_BANDS].reverse().find((b) => stamps >= Number(b)) ?? '0';
 
 /** What is known of a person who is not named. `stamps: null` - opened without a letter. */
 export interface SurveyFrom {
