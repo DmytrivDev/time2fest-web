@@ -20,9 +20,13 @@ import { useIsOwner } from './auth';
 import { usePatchedData, useSiteState } from './site';
 import { getData } from '@/lib/data/load';
 import type { Dataset, StreamChain } from '@/lib/data/types';
-import { withCity } from '@/lib/live/withCity';
+import { STREAMS_CLOSED, withoutLive } from '@/lib/live/streamsClosed';
+import { withCity as named } from '@/lib/live/withCity';
 
 type Chains = ReadonlyMap<string, StreamChain>;
+
+/** Ланцюжок сервера таким, як його показує сайт: назви з містом; після свята - без живих ефірів. */
+const withCity = (chain: StreamChain, data: Dataset): StreamChain => named(STREAMS_CLOSED ? withoutLive(chain) : chain, data);
 
 /** Ланцюжки зі збірки: стартове й запасне значення (NFR-6: сервер ліг — трансляції грають). */
 const buildChains = (): Chains => getData().chainsByEventId;

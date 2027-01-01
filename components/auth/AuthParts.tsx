@@ -8,6 +8,7 @@
  * «Оформити пас» — спокійна кнопка з жовтою межею (рішення 2026-10-29): веде до оформлення (`useGetPass`: вікно під
  * трансляцією чи сторінка `/pass/`). «Що дає пас» розгортає список можливостей на місці.
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -504,7 +505,7 @@ export function PassHint({ className, toPage }: { className?: string; toPage?: b
   const uid = useId();
   const [open, setOpen] = useState(false);
   // Пас уже є (на акаунті чи на пристрої): пропозиції немає (правка власника 2026-11-16).
-  if (hasPass) return null;
+  if (hasPass || !PASS_ON_SALE) return null;
   return (
     <section aria-labelledby={`${uid}-t`} className={cn(s.gold, s.passHint, className)} data-block="pass-hint">
       <div className={s.passHintHead}>
@@ -553,7 +554,7 @@ export function PassOfferCard({ welcome, className, toPage }: { welcome?: boolea
   const o = useTranslations('offers');
   const uid = useId();
   const [open, setOpen] = useState(false);
-  if (hasPass) return null;
+  if (hasPass || !PASS_ON_SALE) return null;
   return (
     <section aria-labelledby={`${uid}-t`} className={cn(s.gold, s.offer, className)} data-block="pass-offer">
       <span className={s.eyebrow}>
@@ -601,7 +602,7 @@ export function PassRow({ mt }: { mt?: number }) {
   const [open, setOpen] = useState(false);
   const getPass = useGetPass();
   const hasPass = useHasPass();
-  if (hasPass) return null;
+  if (hasPass || !PASS_ON_SALE) return null;
   return (
     <div className={s.passRow} style={mtStyle(mt)} data-block="pass-row">
       <span className={s.passRowText}>

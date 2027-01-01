@@ -6,6 +6,7 @@
  * рішення 2026-11-15) — чесно: «на цьому пристрої».
  */
 
+import { PASS_ON_SALE, SALE_OFF_STYLE } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { useOpenPassWindow } from '@/components/pass/PassWindow';
@@ -77,7 +78,7 @@ export function PassPlaque({ hasPass: sessionPass }: { hasPass: boolean }) {
             <NextLink href={path('pass')} className={cn('t2f-focus', s.link, s.under)}>
               {t('more')}
             </NextLink>
-            <NextLink
+            {PASS_ON_SALE ? <NextLink
               href={path('pass')}
               onClick={(e) => {
                 if (!celebrating) return;
@@ -87,7 +88,11 @@ export function PassPlaque({ hasPass: sessionPass }: { hasPass: boolean }) {
               className={cn('t2f-focus t2f-transition', s.btn, s.gold)}
             >
               {t('get')}
-            </NextLink>
+            </NextLink> : (
+              <button type="button" disabled className={cn(s.btn, s.line)} style={SALE_OFF_STYLE}>
+                {t('get')}
+              </button>
+            )}
           </>
         )}
       </div>

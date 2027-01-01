@@ -49,10 +49,10 @@ export function scrollToPlayer() {
   window.scrollTo({ top: 0, behavior: isReducedMotionNow() ? 'auto' : 'smooth' });
 }
 
-/** Наступна подія розкладу після півночі `event` (для «· далі: …» у пульті): подія наступного слота ефіру. */
+/** Наступна подія розкладу після півночі `event` (для «· далі: …» у пульті): подія наступного слота ефіру; вона вже минула - `null`. */
 export function nextAfter(data: Dataset, event: ScheduledEvent, now: Ms): ScheduledEvent | null {
   const slot = airSlots(data).find((s) => s.midnightMs > event.midnightMs);
-  return slot
+  return slot && slot.midnightMs > now
     ? (pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId)?.event ?? null)
     : null;
 }

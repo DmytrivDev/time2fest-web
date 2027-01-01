@@ -9,6 +9,7 @@ import scheduleJson from '@/data/schedule.json';
 import streamsDemoJson from '@/data/streams.demo.json';
 import streamsJson from '@/data/streams.json';
 import { IS_DEMO_BUILD } from '@/lib/env';
+import { STREAMS_CLOSED, withoutLive } from '@/lib/live/streamsClosed';
 import { buildDataset } from './build';
 import type { CountriesFile, Dataset, ScheduleFile, StreamsFile } from './types';
 
@@ -19,7 +20,8 @@ export { buildDataset } from './build';
 // українська збірка — дані як є. Назви трансляцій у робочих збірках перекладає `lib/live/streamTitle` під час показу.
 const schedule = scheduleJson as unknown as ScheduleFile;
 const countries = countriesJson as unknown as CountriesFile;
-const streams = (IS_DEMO_BUILD ? streamsDemoJson : streamsJson) as unknown as StreamsFile;
+const allStreams = (IS_DEMO_BUILD ? streamsDemoJson : streamsJson) as unknown as StreamsFile;
+const streams: StreamsFile = STREAMS_CLOSED ? { ...allStreams, chains: allStreams.chains.map(withoutLive) } : allStreams;
 
 // Українська повна збірка (SPEC-22b паритет): «Як святкують» — з розповідей наборів, як на time2fest.com.
 export const data: Dataset = SITE_SOURCES

@@ -27,6 +27,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { SoundToggle, type SoundToggleProps } from '@/components/player/SoundToggle';
 import { IconButton } from '@/components/primitives/IconButton';
 import { useChatColumn, useOverlay, usePartyHref } from '@/components/shell/OverlayManager';
+import { STREAMS_CLOSED } from '@/lib/live/streamsClosed';
 import { useStreamChains } from '@/lib/api/hooks/live';
 import { SITE_HOST } from '@/lib/config/site';
 import { useOptionalBroadcast } from '@/lib/player/BroadcastController';
@@ -273,7 +274,7 @@ export function ActionRow({
       {hideSound ? null : <SoundToggle {...sound} />}
       {remote ? (
         <>
-          {streams && (streams.rows.length > 0 || (FULL_SITE_BUILD && streams.midnightMs > 0)) ? (
+          {streams && (streams.rows.length > 0 || (FULL_SITE_BUILD && !STREAMS_CLOSED && streams.midnightMs > 0)) ? (
             <Button
               variant="secondary"
               aria-haspopup="dialog"

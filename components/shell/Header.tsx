@@ -1,5 +1,6 @@
 'use client';
 
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
@@ -238,7 +239,8 @@ export function Header({
         {SITE || !WhenCanToast ? null : toast === undefined ? <WhenCanToast>{toastLink}</WhenCanToast> : toast ? toastLink : null}
 
         {/* «Новорічний пас» — єдина яскрава кнопка (покупка); з пасом її немає — статус на аватарі. */}
-        {hasPass ? null : (
+        {/* Продаж закрито - кнопки немає (власник 2027-01-01). */}
+        {hasPass || !PASS_ON_SALE ? null : (
           <NextLink
             href="/pass/"
             onClick={onPassClick}

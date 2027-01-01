@@ -17,6 +17,7 @@
  * «Поскаржитись» (правка власника 2026-11-10): на місці кнопки підтвердження
  * «Дякуємо, скаргу передано» (той самий текст, що з меню повідомлення; `role="status"` — зчитувач озвучує).
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { Collapsible as Radix } from 'radix-ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -302,7 +303,7 @@ export function AuthorPanel({
         ) : null}
       </div>
 
-      {!viewerHasPass ? (
+      {!viewerHasPass && PASS_ON_SALE ? (
         <div className="t2f-author-promo flex shrink-0 flex-col gap-2.5 border-t border-border p-3" data-row="promo">
           <p className="px-1 text-caption text-text-secondary">{isMine ? t('promoTextMine') : t('promoText')}</p>
           <div className="flex gap-2">

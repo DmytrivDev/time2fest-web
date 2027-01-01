@@ -8,7 +8,7 @@ import { GamesDemo } from './GamesDemo';
 import g from './GamesDemo.module.css';
 import { GAME_ART } from './gamesDemoArt';
 
-/** «Чекаєш на наступну північ?» - чотири ігри на головній короткими демо (власник 28.12.2026). Повні ігри - на `/games/**`. */
+/** «Чекаєш на наступний Новий рік?» - чотири ігри на головній короткими демо (власник 28.12.2026). Повні ігри - на `/games/**`. */
 export function HomeGames() {
   const { home, ...demo } = homeGames();
   return (

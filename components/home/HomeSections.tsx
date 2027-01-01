@@ -8,6 +8,7 @@
  * розклад уже є в «Зараз і далі», решта - лише до свята. `map` - мапа статусу; `games` - блок ігор, намальований на сервері;
  * `frame` - чим обгорнути блок (на свято).
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { Fragment, type ReactNode } from 'react';
 import { NightWalk } from '@/components/prefest/NightWalk';
 import { PassBlock } from '@/components/prefest/PassBlock';
@@ -23,8 +24,8 @@ const ORDER = ['schedule', 'what', 'mine', 'map', 'pass', 'games', 'night', 'cou
 export type HomeSection = (typeof ORDER)[number];
 const ONLY_BEFORE: ReadonlySet<HomeSection> = new Set(['schedule', 'what', 'mine', 'countries']);
 
-/** Блоки головної в цьому статусі. */
-export const HOME_SECTIONS: readonly HomeSection[] = ORDER.filter((name) => PREFEST || !ONLY_BEFORE.has(name));
+/** Блоки головної в цьому статусі; продаж закрито - без блока паса (власник 2027-01-01). */
+export const HOME_SECTIONS: readonly HomeSection[] = ORDER.filter((name) => (PREFEST || !ONLY_BEFORE.has(name)) && (PASS_ON_SALE || name !== 'pass'));
 
 export function HomeSections({ map, games, railScenes, frame = (_, block) => block }: { map: ReactNode; games: ReactNode; railScenes?: RailScenes | undefined; frame?: (name: HomeSection, block: ReactNode) => ReactNode }) {
   const blocks: Record<HomeSection, ReactNode> = {

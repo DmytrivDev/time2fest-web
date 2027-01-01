@@ -23,8 +23,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
  * domain files of out-prelaunch (`writeDomainFiles`). Every other flavor stays noindex (`public/_headers`, `<meta robots>`).
  */
 export const FLAVORS = {
+  // `NEXT_PUBLIC_PASS_SALES: 'off'` - продаж паса закрито після свята (власник 2027-01-01, lib/pass/sale.ts); `NEXT_PUBLIC_STREAMS: 'off'` - без живих
+  // ефірів (lib/live/streamsClosed.ts); новий сезон - прибрати.
   // Пакет для дзеркала й домену (2026-12-22): код realtime є (`NEXT_PUBLIC_REALTIME`), адреса — від Worker-а в рантаймі.
-  prod: { env: { NEXT_PUBLIC_SITE_INDEX: '1', NEXT_PUBLIC_REALTIME: '1' }, out: 'out', domain: true },
+  prod: { env: { NEXT_PUBLIC_SITE_INDEX: '1', NEXT_PUBLIC_REALTIME: '1', NEXT_PUBLIC_PASS_SALES: 'off', NEXT_PUBLIC_STREAMS: 'off' }, out: 'out', domain: true },
   test: { env: { NEXT_PUBLIC_ENV: 'test' }, out: 'out-test' },
   int: { env: { NEXT_PUBLIC_ENV: 'test', NEXT_PUBLIC_API_MODE: 'http' }, out: 'out-int' },
   'edge-test': { env: { NEXT_PUBLIC_ENV: 'test', NEXT_PUBLIC_API_MODE: 'http' }, out: 'out-edge-test' },

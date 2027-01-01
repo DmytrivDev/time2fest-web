@@ -8,6 +8,7 @@
  * привітання Hiro), і його переклад так, як він виглядає в чаті · «Оформити пас · $5» (коралова, той самий потік
  * покупки, що скрізь) і «Що дає пас». Закриття — × у шапці вікна.
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/primitives/Button';
@@ -89,7 +90,7 @@ export function TranslateGate({ message, onGetPass, onPassInfo, className }: Tra
         <p className={s.auto}>{t('auto')}</p>
       </div>
       <div className={s.actions} data-row="actions">
-        <Button variant="coral" className={s.btn} data-action="get-pass" onClick={() => onGetPass?.()}>
+        <Button disabled={!PASS_ON_SALE} variant="coral" className={s.btn} data-action="get-pass" onClick={() => onGetPass?.()}>
           {t('getPass', { price: formatUsd(passPrice) })}
         </Button>
         <Button variant="secondary" iconLeft="help" className={s.btn} data-action="pass-info" onClick={() => onPassInfo?.()}>

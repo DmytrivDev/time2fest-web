@@ -5,6 +5,7 @@
  * «Купити в подарунок» (картка оформлення одразу в режимі подарунка) і 4 кроки з іконками. Ті самі кроки (`GiftSteps`)
  * показує вікно «Як купити пас у подарунок» - одна версія тексту, тексти `gift.steps.*`.
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import { authStyles as a } from '@/components/auth/AuthParts';
 import { cn } from '@/components/primitives/cn';
@@ -90,7 +91,8 @@ export function GiftSection({ hero = false, gift = false, className }: { hero?: 
         {gift ? null : (
           <button
             type="button"
-            className={cn('t2f-focus', a.btn, a.ghost, g.giftCta)}
+            className={cn('t2f-focus', a.btn, PASS_ON_SALE ? a.ghost : a.disabled, g.giftCta)}
+            disabled={!PASS_ON_SALE}
             onClick={openGiftCard}
             data-action="gift-buy"
           >

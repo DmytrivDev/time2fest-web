@@ -11,6 +11,9 @@
  * Кнопка після оплати: на сторінці — «Повернутися на головну»; у вікні (воно поруч із трансляцією) — «Дивитися далі»:
  * закриває вікно, і права колонка стає такою, як була (чат чи нічого) — правка власника 2026-10-30.
  */
+import { formatUsd } from '@/lib/offers/format';
+import { useSitePrices } from '@/lib/api/hooks/site';
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
@@ -780,7 +783,7 @@ function StreamerMore() {
   const ts = useTranslations('streamer.buy');
   const { ready } = useMyStreamer();
   const { product } = useStreamerProduct();
-  if (!ready || !product) return null;
+  if (!ready || !product || !PASS_ON_SALE) return null;
   return (
     <button
       type="button"
@@ -799,6 +802,7 @@ function StreamerMore() {
 /** З пасом: «Купити пас у подарунок» — та сама картка в режимі подарунка (SPEC-26). */
 function GiftMore() {
   const tg = useTranslations('gift.form');
+  if (!PASS_ON_SALE) return null;
   return (
     <button
       type="button"
@@ -826,6 +830,27 @@ function WithRefund({ variant, children }: { variant: PassBuyVariant; children: 
       {variant === 'page' ? <PassRefundedPlaque /> : null}
       {children}
     </>
+  );
+}
+
+/** Продаж закрито (`lib/pass/sale.ts`): ціна й неактивна кнопка замість входу, згод і оплати. */
+function SaleClosed({ variant }: { variant: PassBuyVariant }) {
+  const t = useTranslations('pass.buy');
+  const price = formatUsd(useSitePrices().pass);
+  return (
+    <div className={col(variant)} data-phase="closed">
+      <p className={s.text}>
+        {inSiteLocale({
+          uk: 'Продаж пасів на Новий рік 2026/27 завершено. Куплені паси працюють далі.',
+          en: 'Pass sales for New Year 2026/27 are closed. Passes already bought keep working.',
+          es: 'La venta de pases para el Año Nuevo 2026/27 ha terminado. Los pases comprados siguen funcionando.',
+          fr: 'La vente des pass pour le Nouvel An 2026/27 est terminée. Les pass achetés restent valables.',
+        })}
+      </p>
+      <button type="button" disabled className={cn(a.btn, a.disabled)} style={{ marginTop: '1rem' }} data-action="pay-closed">
+        {t('pay', { price })}
+      </button>
+    </div>
   );
 }
 
@@ -860,6 +885,10 @@ export function PassBuy(props: PassBuyProps) {
   if (deviceCode && !signedIn && (view === 'success' || view === 'active')) {
     return <SignInCard variant={variant} initialStep={{ kind: 'code' }} />;
   }
+  // Лишаються тільки результати вже зробленого: оплата в дорозі, куплений пас, подарунок з листа.
+  if (!PASS_ON_SALE && !(view === 'giftReady' || view === 'success' || view === 'active' || view === 'pending')) {
+    return <WithRefund variant={variant}><SaleClosed variant={variant} /></WithRefund>;
+  }
   switch (view) {
     // Подарунок оплачено: десктоп і вікно — посилання й PDF у картці; телефон — плашка над пасом (`GiftNotices`), картка — оформлення.
     case 'giftReady':
@@ -878,6 +907,7 @@ export function PassBuy(props: PassBuyProps) {
           </div>
         );
       }
+      if (!PASS_ON_SALE) return <SaleClosed variant={variant} />;
       return signedIn ? <SignedForm variant={variant} /> : <SignInCard variant={variant} />;
     case 'success':
       return <Success variant={variant} onDone={onDone} onCodeSent={onCodeSent} />;

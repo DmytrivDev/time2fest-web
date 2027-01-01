@@ -6,6 +6,7 @@
  * Знижку −50% на «Перший ряд» (головна функція тим, хто писав у чаті) прибрано разом із рядом (рішення 2026-11-12).
  * Оплата поза цією областю: «Оформити пас» показує імітоване повідомлення (без фальшивої оплати).
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/primitives/Button';
 import { Icon } from '@/components/primitives/Icon';
@@ -77,7 +78,7 @@ export function PassActions({ onGetPass, onDetails, notice }: PassActionsProps) 
     <div className="flex flex-col gap-3">
       <PassPrice />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button variant="coral" size="lg" onClick={onGetPass}>
+        <Button disabled={!PASS_ON_SALE} variant="coral" size="lg" onClick={onGetPass}>
           {t('getPass')}
         </Button>
         {onDetails ? (

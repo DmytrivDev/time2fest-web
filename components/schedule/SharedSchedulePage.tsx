@@ -8,6 +8,7 @@
  * посилання на паспорт — він був би чужим), мапа й легенда, маршрут і «Далі». Бічна панель: десктоп — вікно праворуч,
  * відкрите з самого початку; телефон — блок під мапою: ще раз «Графік <прапор> <нік>», текст і «Оформити Новорічний пас».
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { PageChat } from '@/components/chat/PageChat';
@@ -61,7 +62,7 @@ function OwnerPanel({ route, boxed = false, plain = false }: { route: SharedRout
       {/* Кнопки паса, як скрізь на сайті: коралова з білою іконкою паса і другорядна «Що дає пас» → сторінка паса
           (правка власника 2026-12-19). */}
       <div className={sh.ownerButtons}>
-        <Button variant="coral" size="lg" iconLeft="ticket" data-action="get-pass" onClick={() => getPass()} className="w-full">
+        <Button disabled={!PASS_ON_SALE} variant="coral" size="lg" iconLeft="ticket" data-action="get-pass" onClick={() => getPass()} className="w-full">
           {t('getPass')}
         </Button>
         <Button variant="secondary" size="lg" asChild className="w-full">

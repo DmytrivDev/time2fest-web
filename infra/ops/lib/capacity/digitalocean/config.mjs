@@ -12,7 +12,7 @@ export const ENV_SIZES = {
   // Рішення власника 2026-11-17: основний вузол репетиції — 1 vCPU / 2 GB; ніч — збільшення лише CPU/RAM (диск 50 GB).
   rehearsal: {
     region: 'fra1',
-    main: { offSeason: 's-1vcpu-2gb', allowed: ['s-1vcpu-2gb', 's-2vcpu-2gb', 's-2vcpu-4gb', 's-4vcpu-8gb'] },
+    main: { offSeason: 's-1vcpu-2gb', allowed: ['s-1vcpu-2gb', 's-1vcpu-2gb-intel', 's-2vcpu-2gb', 's-2vcpu-4gb', 's-4vcpu-8gb'] },
     realtime: { size: 's-2vcpu-4gb' },
     // O·P18a (рішення власника 2026-11-18): тимчасовий другий вузол сервера для навчання «два сервери» — 1 vCPU / 2 GB.
     // 2026-11-19: s-1vcpu-2gb недоступний у fra1 (DO 422 «Size is not available in this region»); власник погодив

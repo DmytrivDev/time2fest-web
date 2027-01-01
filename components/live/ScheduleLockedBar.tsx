@@ -5,6 +5,7 @@
  * той самий, що в «Зараз і далі» на головній (`NowNext`, фільтр «Мій графік» без пасу); тут його беруть інші списки
  * (кімната: «Поточні трансляції»), щоб без пасу скрізь відкривалося одне й те саме (правка власника 2026-11-16).
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
@@ -31,7 +32,7 @@ export function ScheduleLockedBar({
       <p className={s.lockedText}>{t.rich('mineLockedText', { b: (c) => <b className="font-bold">{c}</b> })}</p>
       <span className={s.lockedActions}>
         {onGetPass ? (
-          <Button variant="coral" compact iconLeft="ticket" data-action="get-pass" onClick={onGetPass}>
+          <Button disabled={!PASS_ON_SALE} variant="coral" compact iconLeft="ticket" data-action="get-pass" onClick={onGetPass}>
             {t('mineLockedGet', { price: formatUsd(passPrice) })}
           </Button>
         ) : null}

@@ -89,6 +89,9 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SITE_LOCALE: SITE_LOCALE_BUILD,
     // SPEC-22b M2: повний сайт для домену (збірка `prod`) — відкриті сторінки без `noindex`, піксель Meta (lib/prelaunch/seo.ts).
     NEXT_PUBLIC_SITE_INDEX: process.env.NEXT_PUBLIC_SITE_INDEX ?? '',
+    // Продаж паса закрито (`lib/pass/sale.ts`): `off` ставить лише збірка для домену.
+    NEXT_PUBLIC_STREAMS: process.env.NEXT_PUBLIC_STREAMS ?? '', // живих ефірів немає (`lib/live/streamsClosed.ts`)
+    NEXT_PUBLIC_PASS_SALES: process.env.NEXT_PUBLIC_PASS_SALES ?? '',
   },
   ...(API_MODE === 'http'
     ? {

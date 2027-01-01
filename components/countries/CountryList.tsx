@@ -11,6 +11,7 @@
  * країн за регіонами великими картками зі статусом; клік по картці — сторінка країни. Пошук і фільтри звужують рядки й
  * картки: лишаються пояси зі збігами, розгорнуті. «Мапа» — компонент головної. Колонка чату — як на головній.
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { useLiveChat } from '@/components/chat/hooks/useLiveChat';
@@ -63,6 +64,7 @@ export function CountryList(props: CountryListProps) {
         <Button
           variant="coral"
           compact
+          disabled={!PASS_ON_SALE}
           iconLeft="ticket"
           data-action="get-pass"
           onClick={() => getPass()}

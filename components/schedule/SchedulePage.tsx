@@ -13,6 +13,7 @@
  * - «Уже зустріли»: пояси з країнами графіка чи штампами — зі станом штампа; решта згорнута в один рядок.
  * Чат — як на інших сторінках без плеєра.
  */
+import { PASS_ON_SALE } from '@/lib/pass/sale';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState, type CSSProperties } from 'react';
@@ -317,10 +318,15 @@ export function SchedulePage() {
           </p>
         ) : (
           <p className={s.subtitle}>
-            {t('noPass')} ·{' '}
-            <button type="button" onClick={() => getPass()} className={cn('t2f-focus', s.inlineLink)}>
-              {t('getPass', { price: formatUsd(passPrice) })}
-            </button>
+            {t('noPass')}
+            {PASS_ON_SALE ? (
+              <>
+                {' · '}
+                <button type="button" onClick={() => getPass()} className={cn('t2f-focus', s.inlineLink)}>
+                  {t('getPass', { price: formatUsd(passPrice) })}
+                </button>
+              </>
+            ) : null}
           </p>
         )}
       </header>
