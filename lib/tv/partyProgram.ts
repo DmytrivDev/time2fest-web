@@ -44,7 +44,7 @@ export const PARTY_PLACES: Readonly<Record<string, { cities: readonly string[]; 
   'utc+0200': { cities: ['kyiv', 'johannesburg', 'cairo', 'athens'], best: true },
   'utc+0100': { cities: ['paris', 'berlin'] },
   'utc+0000': { cities: ['london', 'dublin'] },
-  'utc-0100': { cities: ['praia'] },
+  'utc-0100': { cities: ['praia', 'azores'], best: true },
   'utc-0200': { cities: ['nuuk'] },
   'utc-0300': { cities: ['rio-de-janeiro', 'buenos-aires'] },
   'utc-0330': { cities: ['st-johns'] },
