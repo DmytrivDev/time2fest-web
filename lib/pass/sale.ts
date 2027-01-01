@@ -11,6 +11,12 @@ const SALES = process.env.NEXT_PUBLIC_PASS_SALES;
 export const PASS_ON_SALE = SALES !== 'off';
 /** Продаж після свята: пропонуємо лише шлях і картку. */
 export const PASS_AFTER = SALES === 'after';
+
+/**
+ * Картка-подарунок і плакат для друку сховані: власник відхилив вигляд (2027-01-01), дизайн переробляє
+ * сесія виробництва. Разом із новим дизайном повернути `true` і згадки плаката в текстах (`8a8f3f6a`).
+ */
+export const KEEPSAKES_READY: boolean = false;
 /** Реклама паса й кнопки функцій свята. */
 export const PASS_PROMOTED = PASS_ON_SALE && !PASS_AFTER;
 /** Кінець продажу після свята: 14 січня включно, UTC. */

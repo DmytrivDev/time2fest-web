@@ -7,7 +7,7 @@
  */
 import { useSitePath } from '@/lib/auth/paths';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
-import { PASS_AFTER } from '@/lib/pass/sale';
+import { KEEPSAKES_READY, PASS_AFTER } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { useId, useState } from 'react';
@@ -226,7 +226,7 @@ const AFTER_PERKS: typeof SHOWCASE_PERKS = [
   { key: 'chatx', icon: 'translate', Preview: MiniChatx },
 ];
 /** Після свята - лише те, що ще працює, картка першою: графік з нагадуваннями й тихий режим були на саме свято. */
-const SHOWN_PERKS = PASS_AFTER ? AFTER_PERKS : SHOWCASE_PERKS;
+const SHOWN_PERKS = PASS_AFTER ? AFTER_PERKS.filter((p) => p.key !== 'poster' || KEEPSAKES_READY) : SHOWCASE_PERKS;
 
 type PerkKey = (typeof SHOWCASE_PERKS)[number]['key'];
 

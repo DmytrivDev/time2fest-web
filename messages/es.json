@@ -1892,9 +1892,9 @@
       "card": "La tarjeta «Mis Años Nuevos» con todos tus sellos para compartir",
       "passport": "Mi pasaporte",
       "buy": "Conseguir el pase · {price}",
-      "note": "El pase abre tu recorrido en el mapa, la tarjeta «Mis Años Nuevos» y un póster para imprimir. El próximo Año Nuevo, 2027/28, ya está incluido: el pase funciona hasta el 15 de enero de 2028.",
+      "note": "El pase abre tu recorrido en el mapa, la tarjeta «Mis Años Nuevos» y la insignia «Primera temporada». El próximo Año Nuevo, 2027/28, ya está incluido: el pase funciona hasta el 15 de enero de 2028.",
       "next": "El próximo Año Nuevo, 2027/28, ya está incluido",
-      "extras": "Un póster de tu recorrido para imprimir y la insignia «Primera temporada»"
+      "extras": "La insignia «Primera temporada» en el chat y el pasaporte"
     }
   },
   "pass": {
@@ -1924,7 +1924,7 @@
       "title": "Pase de Año Nuevo",
       "priceNote": "pago único para toda la temporada · sin suscripción",
       "activeNote": "hasta el 15 de enero de 2028",
-      "lead": "Tu recorrido en el mapa, una tarjeta y un póster de recuerdo, y el próximo Año Nuevo, 2027/28, ya incluido",
+      "lead": "Tu recorrido en el mapa, una tarjeta de recuerdo, y el próximo Año Nuevo, 2027/28, ya incluido",
       "active": "Activo",
       "activeNight": "Pase válido hasta el 15 de enero de 2028",
       "ticketLabel": "Pase de Año Nuevo 2026/27",

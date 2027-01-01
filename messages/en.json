@@ -1892,9 +1892,9 @@
       "card": "A “My New Years” card with all your stamps to share",
       "passport": "My passport",
       "buy": "Get the Pass · {price}",
-      "note": "The Pass opens your journey on the map, the “My New Years” card and a printable poster. The next New Year, 2027/28, is already included: the Pass works until 15 January 2028.",
+      "note": "The Pass opens your journey on the map, the “My New Years” card and the “First season” badge. The next New Year, 2027/28, is already included: the Pass works until 15 January 2028.",
       "next": "The next New Year, 2027/28, is already included",
-      "extras": "A printable poster of your journey and the “First season” badge"
+      "extras": "The “First season” badge in the chat and passport"
     }
   },
   "pass": {
@@ -1924,7 +1924,7 @@
       "title": "New Year Pass",
       "priceNote": "one-time, for the whole season · no subscription",
       "activeNote": "until 15 January 2028",
-      "lead": "Your journey on the map, a card and a poster to keep - and the next New Year, 2027/28, is already included",
+      "lead": "Your journey on the map, a card to keep - and the next New Year, 2027/28, is already included",
       "active": "Active",
       "activeNight": "Pass valid until 15 January 2028",
       "ticketLabel": "New Year Pass 2026/27",

@@ -1892,9 +1892,9 @@
       "card": "La carte « Mes Nouvel An » avec tous tes tampons à partager",
       "passport": "Mon passeport",
       "buy": "Obtenir le Pass · {price}",
-      "note": "Le Pass ouvre ton parcours sur la carte, la carte « Mes Nouvel An » et une affiche à imprimer. Le prochain Nouvel An, 2027/28, est déjà inclus : le Pass fonctionne jusqu’au 15 janvier 2028.",
+      "note": "Le Pass ouvre ton parcours sur la carte, la carte « Mes Nouvel An » et le badge « Première saison ». Le prochain Nouvel An, 2027/28, est déjà inclus : le Pass fonctionne jusqu’au 15 janvier 2028.",
       "next": "Le prochain Nouvel An, 2027/28, est déjà inclus",
-      "extras": "Une affiche de ton parcours à imprimer et le badge « Première saison »"
+      "extras": "Le badge « Première saison » dans le chat et le passeport"
     }
   },
   "pass": {
@@ -1924,7 +1924,7 @@
       "title": "Pass Nouvel An",
       "priceNote": "paiement unique, pour toute la saison · sans abonnement",
       "activeNote": "jusqu’au 15 janvier 2028",
-      "lead": "Ton parcours sur la carte, une carte et une affiche en souvenir, et le prochain Nouvel An, 2027/28, déjà inclus",
+      "lead": "Ton parcours sur la carte, une carte en souvenir, et le prochain Nouvel An, 2027/28, déjà inclus",
       "active": "Actif",
       "activeNight": "Pass valable jusqu’au 15 janvier 2028",
       "ticketLabel": "Pass Nouvel An 2026/27",

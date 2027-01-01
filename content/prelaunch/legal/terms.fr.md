@@ -54,7 +54,7 @@ Nous ne plaçons rien par-dessus le lecteur vidéo, nous ne faisons pas payer le
 
 Le Pass Nouvel An est un achat unique de **$7** (taxes comprises) qui ajoute des fonctionnalités supplémentaires pour deux Nouvel An : 2026/27 et 2027/28. Ce n’est pas un abonnement et il ne se renouvelle pas.
 
-Le Pass est valable de l’achat jusqu’au **15 janvier 2028** inclus (UTC). La célébration 2026/27 s’est terminée le 1er janvier 2027 ; ensuite, le Pass ouvre votre parcours sur la carte, la carte « Mes Nouvel An » et une affiche à imprimer, et pendant la célébration 2027/28 le programme, les rappels et les fonctions du chat fonctionneront à nouveau. Il en va de même pour les Pass achetés auparavant. Il ne couvre pas d’autres fêtes. Il est vendu jusqu’au **14 janvier 2027** inclus (UTC).
+Le Pass est valable de l’achat jusqu’au **15 janvier 2028** inclus (UTC). La célébration 2026/27 s’est terminée le 1er janvier 2027 ; ensuite, le Pass ouvre votre parcours sur la carte et la carte « Mes Nouvel An », et pendant la célébration 2027/28 le programme, les rappels et les fonctions du chat fonctionneront à nouveau. Il en va de même pour les Pass achetés auparavant. Il ne couvre pas d’autres fêtes. Il est vendu jusqu’au **14 janvier 2027** inclus (UTC).
 
 Le Pass comprend, tel qu’indiqué sur la page du Pass au moment de l’achat :
 

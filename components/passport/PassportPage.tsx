@@ -56,7 +56,7 @@ import { FlagStrip } from './FlagStrip';
 import { PassportHowTo } from './PassportHowTo';
 import { PathLock } from './PathLock';
 import { usePassportShare, usePoster } from './PassportShare';
-import { PASS_AFTER } from '@/lib/pass/sale';
+import { KEEPSAKES_READY, PASS_AFTER } from '@/lib/pass/sale';
 import s from './passport.module.css';
 import { useHasPass, useProfile, useSchedule } from '@/lib/api/hooks/auth';
 import { useSitePath } from '@/lib/auth/paths';
@@ -444,7 +444,7 @@ export function PassportPage({
                 <Icon name="passport" size={18} />
                 {tMap('sharePassport')}
               </button>
-              {PASS_AFTER ? (
+              {PASS_AFTER && KEEPSAKES_READY ? (
                 <button
                   type="button"
                   disabled={!rows.length || poster.state === 'busy'}
@@ -467,7 +467,7 @@ export function PassportPage({
         ) : null}
       </section>
 
-      {PASS_AFTER && rows.length ? (
+      {PASS_AFTER && KEEPSAKES_READY && rows.length ? (
         <section id="card" className={s.box} aria-labelledby="passport-gift" data-passport-gift="" style={{ scrollMarginTop: '5rem' }}>
           <h2 id="passport-gift" className={s.h2}>
             {tCard('giftTitle')}
