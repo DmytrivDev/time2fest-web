@@ -8,7 +8,7 @@
  * Кнопка одна — «Оформити пас», веде на `/pass/` (оплату звідси не відкриваємо): на широкому екрані — у рядку «Ціна»
  * під «$7 разово», на телефоні колонка вузька — на всю ширину під таблицею. Видно завжди лише одну з двох.
  */
-import { PASS_ON_SALE, SALE_OFF_STYLE } from '@/lib/pass/sale';
+import { PASS_AFTER, PASS_ON_SALE, SALE_OFF_STYLE } from '@/lib/pass/sale';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import legal from '@/components/legal/legal.module.css';
@@ -157,8 +157,8 @@ export function PricingBody() {
           </table>
         </div>
         {buy(pg.pricingBuyBelow)}
-        {/* Пас стрімера (SPEC-27): окремий товар, ті самі умови. */}
-        <p className={pg.pricingNote}>{t('streamerNote')}</p>
+        {/* Пас стрімера (SPEC-27): окремий товар, ті самі умови; після свята не пропонуємо (власник 2027-01-01). */}
+        {PASS_AFTER ? null : <p className={pg.pricingNote}>{t('streamerNote')}</p>}
       </section>
 
       <section className={cn(p.sec, p.wrap)} aria-labelledby="pay-h" data-block="pricing-pay">

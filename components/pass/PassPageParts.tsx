@@ -5,6 +5,7 @@
  * ціною, «Питання й відповіді». Їх бере і `PassPage` (`/pass/`), і передстартовий сайт (`components/prelaunch`), —
  * тому окремим модулем: імпорт `PassPage` тягнув би вхід, сповіщення й меню.
  */
+import { PASS_AFTER } from '@/lib/pass/sale';
 import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -196,7 +197,8 @@ export function Hero({ active, ticket, priceLabel = false }: { active: boolean; 
 }
 
 // Питання 2 («А якщо я займу місце в «Першому ряду»?») прибрано разом із рядом (рішення 2026-11-12).
-export const PASS_FAQ = [1, 3, 4] as const;
+// Питання про подарунок після свята не показуємо: подарувати пас тоді вже не можна (власник 2027-01-01).
+export const PASS_FAQ: readonly number[] = PASS_AFTER ? [1, 3] : [1, 3, 4];
 
 export function Faq() {
   const t = useTranslations('pass.faq');

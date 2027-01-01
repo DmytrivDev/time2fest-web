@@ -134,9 +134,15 @@ export function createHttpAuth(options: HttpAuthOptions = {}): AuthService {
     return s;
   }
 
+  /** Number of sign-ins and sign-outs: an older session answer must not undo them. */
+  let turns = 0;
+
   const readSession = async (): Promise<ApiResult<Session>> => {
+    const asked = turns;
     const r = await call(AUTH_URLS.session, 'GET', undefined, parseSession as (v: unknown) => Session | null);
     if (!r.ok) return r;
+    // Asked for before a sign-in or sign-out: the answer is about the previous session.
+    if (asked !== turns && last) return ok(last);
     return ok(apply(withCode(r.value)));
   };
 
@@ -215,6 +221,7 @@ export function createHttpAuth(options: HttpAuthOptions = {}): AuthService {
         return r;
       }
       heldCode = null;
+      turns += 1;
       const before = last ? subjectOf(last) : undefined;
       const s = await readSession();
       if (!s.ok || before === undefined || subjectOf(s.value) !== before) await renewToken();
@@ -226,9 +233,20 @@ export function createHttpAuth(options: HttpAuthOptions = {}): AuthService {
       return r;
     },
     async signOut(): Promise<ApiResult<void>> {
-      const r = await call(AUTH_URLS.signOut, 'POST', {}, () => ({}));
+      const send = () => call(AUTH_URLS.signOut, 'POST', {}, () => ({}));
+      let r = await send();
+      // A busy server may refuse the first try; signing out twice is harmless.
+      if (!r.ok && (r.error.code === 'network' || r.error.code === 'unavailable')) r = await send();
       if (!r.ok) return r;
       heldCode = null;
+      turns += 1;
+      // The server has ended the session: show a guest at once, whatever the next request does.
+      if (last) {
+        const guest: Session = { ...last, user: null, hasPass: false, passOn: null, passSince: null, code: null };
+        delete guest.owner;
+        delete guest.passRefund;
+        apply(guest);
+      }
       await readSession();
       await renewToken();
       return ok(undefined);

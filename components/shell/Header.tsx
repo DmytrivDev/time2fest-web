@@ -1,11 +1,11 @@
 'use client';
 
-import { PASS_PROMOTED } from '@/lib/pass/sale';
+import { PASS_AFTER, PASS_PROMOTED, saleOpenAt } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { notifActions, useUnreadNotifCount, useUnreadPassportIds } from '@/lib/api/hooks/notifications';
@@ -32,6 +32,11 @@ const WhenCanToast = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : dynamic(
 
 /** Сайт на обох статусах; демо має власні тексти шапки. */
 const SITE = !IS_DEMO_BUILD;
+
+/** Чи триває продаж після свята - за годинником пристрою: шапка є й на сторінках без `TimeProvider` (404, документи). */
+const noSubscribe = () => () => undefined;
+const saleStillOpen = () => saleOpenAt(Date.now());
+const onServer = () => true;
 
 export interface HeaderProps {
   /** Є активний Новорічний пас: кнопки «Новорічний пас» немає, на аватарі — золоте кільце й ярлик «ПАС». */
@@ -117,6 +122,7 @@ export function Header({
   className,
 }: HeaderProps) {
   const t = useTranslations('header');
+  const passSale = useSyncExternalStore(noSubscribe, saleStillOpen, onServer);
   // Написи шапки сайту - `prelaunch.header`; демо має свої (`header`).
   const tp = useTranslations('prelaunch.header');
   const tm = useTranslations('menu');
@@ -239,8 +245,8 @@ export function Header({
         {SITE || !WhenCanToast ? null : toast === undefined ? <WhenCanToast>{toastLink}</WhenCanToast> : toast ? toastLink : null}
 
         {/* «Новорічний пас» — єдина яскрава кнопка (покупка); з пасом її немає — статус на аватарі. */}
-        {/* Продаж закрито - кнопки немає (власник 2027-01-01). */}
-        {hasPass || !PASS_PROMOTED ? null : (
+        {/* Продаж закрито - кнопки немає; після свята вона є до кінця продажу (власник 2027-01-01). */}
+        {hasPass || !(PASS_PROMOTED || (PASS_AFTER && passSale)) ? null : (
           <NextLink
             href="/pass/"
             onClick={onPassClick}

@@ -32,4 +32,10 @@ describe('продаж паса', () => {
     expect(home.HOME_SECTIONS[0]).toBe('journey');
     expect(home.HOME_SECTIONS).not.toContain('pass');
   }, 30_000);
+  it('після свята питань про подарунок немає', async () => {
+    await load('after');
+    expect((await import('@/components/pass/PassPageParts')).PASS_FAQ).toEqual([1, 3]);
+    await load('');
+    expect((await import('@/components/pass/PassPageParts')).PASS_FAQ).toEqual([1, 3, 4]);
+  }, 30_000);
 });
