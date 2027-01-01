@@ -9,7 +9,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SURVEY_CLOSES_AT, type SurveyAnswers } from '@time2fest/contracts';
 import { rightsDbOf } from '../../src/auth/pool';
-import { encodeSurvey } from '../../src/domain/survey/link';
+import { decodeSurvey, encodeSurvey } from '../../src/domain/survey/link';
 import { surveyKeyOfEnv } from '../../src/endpoints/survey';
 import type { MailMessage, MailService } from '../../src/mail/ports';
 import type { RightsDb } from '../../src/rights/ports';
@@ -31,7 +31,7 @@ async function account(stamps: number, pass?: 'purchase' | 'gift'): Promise<{ id
   const id = randomUUID();
   const email = `survey-${run}-${ids.length}@example.test`;
   ids.push(id);
-  await pool.query('INSERT INTO users (id, email, email_verified, is_anonymous, created_at, updated_at) VALUES ($1, $2, true, false, now(), now())', [id, email]);
+  await pool.query(`INSERT INTO users (id, name, email, email_verified, is_anonymous, created_at, updated_at) VALUES ($1, 'T', $2, true, false, now(), now())`, [id, email]);
   await pool.query(
     `INSERT INTO profiles (subject_id, nick, nick_key, flag_code, settings, schedule, updated_at) VALUES ($1, $2, $2, 'UA', '{}'::jsonb, '{}'::text[], now())`,
     [id, `s${run}${ids.length}`],
@@ -130,7 +130,10 @@ describe('survey', () => {
     expect(sent).toHaveLength(0);
     expect(await letters.send('quiet', { apply: true, exclude, limit: 80 })).toMatchObject({ sent: 1, stopped: false });
     expect(sent.map((m) => m.to)).toEqual([a.email]);
-    expect(sent[0]!.text).toContain(`https://example.test/uk/survey/#t=${encodeSurvey(a.id, key)}`);
+    // The link of the letter itself opens this person's questions.
+    const link = /https:\/\/example\.test\/uk\/survey\/#t=(\S+)/.exec(sent[0]!.text)?.[1] ?? '';
+    expect(decodeSurvey(link, key)).toBe(a.id);
+    expect((await open(link)).value).toEqual({ group: 'quiet', answered: false });
     expect(await letters.send('quiet', { apply: true, exclude, limit: 80 })).toMatchObject({ sent: 0, already: 1 });
     expect(await claimedOf(db, 'survey:nye-2027')).toContain(a.id);
   });
