@@ -81,8 +81,8 @@ if (!skipNext) {
     const status = node(['node_modules/next/dist/bin/next', 'build'], {
       NEXT_PUBLIC_PRELAUNCH: '1',
       NEXT_PUBLIC_PRELAUNCH_INDEX: index ? '1' : '',
-      // Продаж паса закрито - як у scripts/site/build.mjs (lib/pass/sale.ts).
-      NEXT_PUBLIC_PASS_SALES: index ? 'off' : '',
+      // Продаж паса після свята - як у scripts/site/build.mjs (lib/pass/sale.ts).
+      NEXT_PUBLIC_PASS_SALES: index ? 'after' : '',
       NEXT_PUBLIC_PRELAUNCH_LOCALES: locales.join(','),
       NEXT_PUBLIC_SITE_LOCALE: locale,
       NEXT_DIST_DIR: buildDir(locale),

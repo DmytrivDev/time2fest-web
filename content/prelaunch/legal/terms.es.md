@@ -2,7 +2,7 @@
 
 - **id:** `terms` · **ruta:** `/terms/`
 - **pestaña:** Términos de uso · **sobre qué:** cómo usar el sitio y el Pase
-- **actualizado:** 3 de diciembre de 2026
+- **actualizado:** 1 de enero de 2027
 
 **En resumen.** Time2Fest es un sitio web gratuito para recibir el Año Nuevo alrededor del mundo a medida que la medianoche recorre los husos horarios. Ver es gratis para todos. Hay dos productos de pago: el Pase de Año Nuevo ($7) y el Pase de streamer ($19), pagos únicos, válidos solo para el Año Nuevo 2026/27, sin suscripción. El inicio de sesión y la venta del Pase ya están abiertos (el Pase lo vende Creem, nuestro vendedor, merchant of record); el chat y las transmisiones en directo se abren el 31 de diciembre de 2026. Sea amable en el chat: está moderado, en parte con ayuda de IA.
 
@@ -54,7 +54,7 @@ No colocamos nada encima del reproductor de vídeo, no cobramos por ver y no rec
 
 El Pase de Año Nuevo es una compra única de **$7** (impuestos incluidos) que añade funciones adicionales para una celebración: el Año Nuevo 2026/27. No es una suscripción y no se renueva.
 
-El Pase es válido desde la compra hasta el **1 de enero de 2027, 14:00 UTC**, dos horas después de la última medianoche en la Tierra. No cubre otras festividades y no se vende después de que termine la celebración.
+El Pase es válido desde la compra hasta el **30 de noviembre de 2027** inclusive (UTC). Las transmisiones, el chat de la fiesta y los recordatorios se refieren solo a la propia celebración, que terminó el 1 de enero de 2027; después, el Pase abre tu recorrido en el mapa y la tarjeta «Mis Años Nuevos». No cubre otras festividades. Se vende hasta el **14 de enero de 2027** inclusive (UTC).
 
 El Pase incluye, tal como se muestra en la página del Pase en el momento de la compra:
 

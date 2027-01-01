@@ -1879,7 +1879,18 @@
     "pathLead": "El pase añade el recorrido y una insignia en el chat, el programa y, al final, la tarjeta «Mis Años Nuevos».",
     "nextIn": "Próxima medianoche · en {time}",
     "remind": "Con el pase te avisamos antes de la medianoche",
-    "getPassPrice": "Conseguir el pase · {price}"
+    "getPassPrice": "Conseguir el pase · {price}",
+    "journey": {
+      "title": "Recibimos 2027 juntos",
+      "sub": "Tu recorrido: {count, plural, one {# Año Nuevo} other {# Años Nuevos}} en {countries, plural, one {# país} other {# países}}",
+      "pathLabel": "Tu recorrido de Año Nuevo: ciudades y horas",
+      "ask": "Guárdalo con el Pase de Año Nuevo",
+      "map": "Todo tu recorrido en el mapa del mundo",
+      "card": "La tarjeta «Mis Años Nuevos» con todos tus sellos para compartir",
+      "passport": "Mi pasaporte",
+      "buy": "Conseguir el pase · {price}",
+      "note": "La fiesta ha terminado, así que ya no necesitarás los recordatorios ni el horario. El pase abre tu recorrido en el mapa y la tarjeta «Mis Años Nuevos». Funciona hasta el 30 de noviembre de 2027."
+    }
   },
   "pass": {
     "infoTitle": "Qué incluye el Pase de Año Nuevo",
@@ -1908,7 +1919,7 @@
       "title": "Pase de Año Nuevo",
       "priceNote": "pago único para toda la temporada · sin suscripción",
       "activeNote": "hasta el final de la temporada 2026/27",
-      "lead": "Vale durante toda la fiesta; el recorrido y la tarjeta «Mis Años Nuevos» se quedan contigo después",
+      "lead": "Vale hasta el 30 de noviembre de 2027: tu recorrido en el mapa y la tarjeta «Mis Años Nuevos» se quedan contigo después de la fiesta",
       "active": "Activo",
       "activeNight": "Pase válido para el Año Nuevo {night}",
       "ticketLabel": "Pase de Año Nuevo 2026/27",
@@ -3468,7 +3479,7 @@
       "paySellerL": "Vendedor",
       "paySellerV": "Creem, Merchant of Record: cobra el pago en su página de pago segura, emite el recibo y gestiona los impuestos. Nunca vemos los datos de tu tarjeta",
       "payValidL": "Validez",
-      "payValidV": "Año Nuevo {season}: desde la compra hasta el 1 de enero de {year}, 14:00 UTC",
+      "payValidV": "Año Nuevo {season}: desde la compra hasta el 30 de noviembre de {year}",
       "payAgeL": "Edad",
       "payAgeV": "Para comprar debes tener 18 años o más",
       "refundTitle": "Reembolso durante 30 días, sin dar motivos.",
@@ -3490,7 +3501,7 @@
       "euQ": "Estoy en la UE o en el Reino Unido: ¿y los 14 días?",
       "euA": "Conservas el derecho de desistimiento de 14 días si antes del pago no marcaste la casilla de entrega inmediata. El reembolso durante 30 días vale para todos. Detalles en los <terms>Términos</terms>.",
       "whenQ": "¿Cuándo se puede comprar?",
-      "whenA": "Puedes conseguir el pase con antelación o durante la fiesta. Se vende solo para el Año Nuevo en curso: no se vende después de la fiesta {season}.",
+      "whenA": "Puedes conseguir el pase con antelación o durante la fiesta. Después de la fiesta {season} puedes conseguirlo hasta el 14 de enero de {year}.",
       "streamerNote": "Para streamers hay un Pase de streamer aparte: $19, pago único. Incluye todo lo del Pase de Año Nuevo y, además, un canal en tu perfil, tu propia imagen y una marca en el chat, y un lugar en la pestaña «Streamers». Las reglas de reembolso son las mismas."
     },
     "helpForm": {
@@ -3805,7 +3816,7 @@
       "activating": "Activando…",
       "notYou": "¿No eres tú?",
       "doneTitle": "El pase es tuyo - ¡Feliz Año Nuevo!",
-      "doneText": "El pase ya está en <b>{email}</b>. Vale para toda la celebración 2026/27.",
+      "doneText": "El pase ya está en <b>{email}</b>. Vale hasta el 30 de noviembre de 2027.",
       "toHome": "Inicio",
       "toPass": "Qué incluye el pase",
       "perks": "Qué incluye el pase",
@@ -3924,8 +3935,8 @@
       "activate": "Recibir el pase",
       "activating": "Activando…",
       "doneTitle": "Tu pase de streamer ya está activo",
-      "doneText": "Está en la cuenta <b>{email}</b> durante toda la fiesta 2026/27.",
-      "doneSetupText": "Está en la cuenta <b>{email}</b> durante toda la fiesta 2026/27. Ahora añade el enlace de tu canal y una imagen.",
+      "doneText": "Está en la cuenta <b>{email}</b> y vale hasta el 30 de noviembre de 2027.",
+      "doneSetupText": "Está en la cuenta <b>{email}</b> y vale hasta el 30 de noviembre de 2027. Ahora añade el enlace de tu canal y una imagen.",
       "nickText": "Está en la cuenta <b>{email}</b>. El apodo «{nick}» ya está ocupado, así que elige otro: también será el nombre de tu canal.",
       "nickRefusedText": "Está en la cuenta <b>{email}</b>. El apodo «{nick}» no se puede usar, así que elige otro: también será el nombre de tu canal.",
       "toHome": "Ir al inicio",

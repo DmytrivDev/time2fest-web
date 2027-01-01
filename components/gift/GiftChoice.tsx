@@ -13,6 +13,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX } from '@/lib/api/contracts/checkout';
 import { useMyStreamer, useStreamerProduct } from '@/lib/api/hooks/streamers';
 import { usePassStore, type PassMode } from '@/stores/pass';
+import { PASS_AFTER } from '@/lib/pass/sale';
 import { HowToSheet, useOpenHowTo } from './GiftHowTo';
 import g from './gift.module.css';
 
@@ -34,6 +35,11 @@ export function GiftChoice() {
   const managed = useHasOverlayManager();
   const [sheet, setSheet] = useState(false);
   const openHowTo = managed ? openWindow : () => setSheet(true);
+  // Після свята - лише собі: подарунок і пас для стрімера потрібні на саме свято.
+  useEffect(() => {
+    if (PASS_AFTER && mode !== 'self') usePassStore.getState().setMode('self');
+  }, [mode]);
+  if (PASS_AFTER) return null;
   return (
     <div className={g.choice} data-row="gift-choice" data-options={streamer ? 3 : 2}>
       <SegmentedControl

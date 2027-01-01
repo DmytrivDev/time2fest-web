@@ -1879,7 +1879,18 @@
     "pathLead": "The Pass adds the journey and a badge in chat, a schedule, and the “My New Years” card at the end.",
     "nextIn": "Next midnight · in {time}",
     "remind": "With the Pass, we’ll remind you before midnight",
-    "getPassPrice": "Get the Pass · {price}"
+    "getPassPrice": "Get the Pass · {price}",
+    "journey": {
+      "title": "We welcomed 2027 together",
+      "sub": "Your journey: {count, plural, one {# New Year} other {# New Years}} in {countries, plural, one {# country} other {# countries}}",
+      "pathLabel": "Your New Year journey: cities and times",
+      "ask": "Keep it with the New Year Pass",
+      "map": "Your whole journey on the world map",
+      "card": "A “My New Years” card with all your stamps to share",
+      "passport": "My passport",
+      "buy": "Get the Pass · {price}",
+      "note": "The celebration is over, so you won’t need reminders or the schedule. The Pass opens your journey on the map and the “My New Years” card. It works until 30 November 2027."
+    }
   },
   "pass": {
     "infoTitle": "What the New Year Pass gives you",
@@ -1908,7 +1919,7 @@
       "title": "New Year Pass",
       "priceNote": "one-time, for the whole season · no subscription",
       "activeNote": "until the end of the 2026/27 season",
-      "lead": "Works for the whole celebration — your journey and “My New Years” card stay with you after it",
+      "lead": "Works until 30 November 2027: your journey on the map and the “My New Years” card stay with you after the celebration",
       "active": "Active",
       "activeNight": "Pass valid for New Year {night}",
       "ticketLabel": "New Year Pass 2026/27",
@@ -3465,7 +3476,7 @@
       "paySellerL": "Seller",
       "paySellerV": "Creem, Merchant of Record: takes the payment on its secure checkout, issues your receipt and handles taxes. We never see your card details",
       "payValidL": "Valid",
-      "payValidV": "New Year {season}, from purchase until 1 January {year}, 14:00 UTC",
+      "payValidV": "New Year {season}, from purchase until 30 November {year}",
       "payAgeL": "Age",
       "payAgeV": "You must be 18 or older to buy",
       "refundTitle": "Refund within 30 days, no reason needed.",
@@ -3487,7 +3498,7 @@
       "euQ": "I’m in the EU or UK — what about the 14 days?",
       "euA": "Your 14-day right of withdrawal stays if you did not tick the box for immediate delivery before payment. The 30-day refund applies to everyone. Details are in the <terms>Terms</terms>.",
       "whenQ": "When can I buy it?",
-      "whenA": "You can get the Pass in advance or during the celebration. It is sold only for the current New Year: it is not sold after the {season} celebration ends.",
+      "whenA": "You can get the Pass in advance or during the celebration. After the {season} celebration you can get it until 14 January {year}.",
       "streamerNote": "For streamers there is a separate Streamer Pass - $19 one-time: everything in the New Year Pass, plus a channel on your profile, your own picture and a tick in chat, and a place in the \"Streamers\" tab. The refund rules are the same."
     },
     "helpForm": {
@@ -3802,7 +3813,7 @@
       "activating": "Activating…",
       "notYou": "Not you?",
       "doneTitle": "The pass is yours - Happy New Year!",
-      "doneText": "The pass is on <b>{email}</b>. It works for the whole 2026/27 celebration.",
+      "doneText": "The pass is on <b>{email}</b>. It works until 30 November 2027.",
       "toHome": "Home",
       "toPass": "What's in the pass",
       "perks": "What's in the pass",
@@ -3921,8 +3932,8 @@
       "activate": "Get the pass",
       "activating": "Activating…",
       "doneTitle": "Your Streamer Pass is already active",
-      "doneText": "It is on <b>{email}</b> for the whole 2026/27 celebration.",
-      "doneSetupText": "It is on <b>{email}</b> for the whole 2026/27 celebration. Now add your channel link and a picture.",
+      "doneText": "It is on <b>{email}</b> and works until 30 November 2027.",
+      "doneSetupText": "It is on <b>{email}</b> and works until 30 November 2027. Now add your channel link and a picture.",
       "nickText": "It is on <b>{email}</b>. The nickname \"{nick}\" is already taken, so choose your own: it will also be your channel name.",
       "nickRefusedText": "It is on <b>{email}</b>. The nickname \"{nick}\" cannot be used here, so choose your own: it will also be your channel name.",
       "toHome": "Go to the home page",

@@ -2,7 +2,7 @@
 
 - **id :** `terms` · **adresse :** `/terms/`
 - **onglet :** Conditions d’utilisation · **en bref :** comment utiliser le site et le Pass
-- **mis à jour :** 3 décembre 2026
+- **mis à jour :** 1er janvier 2027
 
 **En bref.** Time2Fest est un site gratuit pour fêter le Nouvel An dans le monde entier, au rythme de minuit qui traverse les fuseaux horaires. Le visionnage est gratuit pour tous. Il y a deux produits payants : le Pass Nouvel An ($7) et le Pass Streamer ($19), des paiements uniques, valables uniquement pour le Nouvel An 2026/27, sans abonnement. La connexion et la vente du Pass sont déjà ouvertes (le Pass est vendu par Creem, notre vendeur, merchant of record) ; le chat et les diffusions en direct ouvrent le 31 décembre 2026. Soyez bienveillant dans le chat : il est modéré, en partie avec l’aide de l’IA.
 
@@ -54,7 +54,7 @@ Nous ne plaçons rien par-dessus le lecteur vidéo, nous ne faisons pas payer le
 
 Le Pass Nouvel An est un achat unique de **$7** (taxes comprises) qui ajoute des fonctionnalités supplémentaires pour une célébration : le Nouvel An 2026/27. Ce n’est pas un abonnement et il ne se renouvelle pas.
 
-Le Pass est valable de l’achat jusqu’au **1er janvier 2027, 14:00 UTC**, soit deux heures après le dernier minuit sur Terre. Il ne couvre pas d’autres fêtes et n’est plus vendu après la fin de la célébration.
+Le Pass est valable de l’achat jusqu’au **30 novembre 2027** inclus (UTC). Les diffusions, le chat de la fête et les rappels concernent uniquement la célébration elle-même, qui s’est terminée le 1er janvier 2027 ; ensuite, le Pass ouvre votre parcours sur la carte et la carte « Mes Nouvel An ». Il ne couvre pas d’autres fêtes. Il est vendu jusqu’au **14 janvier 2027** inclus (UTC).
 
 Le Pass comprend, tel qu’indiqué sur la page du Pass au moment de l’achat :
 

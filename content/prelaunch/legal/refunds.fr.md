@@ -2,7 +2,7 @@
 
 - **id :** `refunds` · **adresse :** `/refunds/`
 - **onglet :** Paiement et remboursement · **en bref :** comment fonctionne le paiement et quand vous êtes remboursé
-- **mis à jour :** 3 décembre 2026
+- **mis à jour :** 1er janvier 2027
 
 **En bref.** Deux produits : le Pass Nouvel An ($7) et le Pass Streamer ($19), tous deux en paiement unique, taxes comprises, vendus par Creem. Les règles de remboursement sont les mêmes. Si vous changez d’avis ou n’êtes pas satisfait, écrivez dans les 30 jours à support@time2fest.com et nous vous remboursons. Que vous ayez utilisé le Pass ou non n’a pas d’importance ; aucun motif n’est nécessaire.
 
@@ -10,10 +10,10 @@
 
 | Produit | Prix | Ce que vous obtenez |
 |---|---|---|
-| Pass Nouvel An | $7, paiement unique | des fonctionnalités supplémentaires pour le Nouvel An 2026/27, de l’achat jusqu’au 1er janvier 2027, 14:00 UTC |
+| Pass Nouvel An | $7, paiement unique | des fonctionnalités supplémentaires pour le Nouvel An 2026/27, de l’achat jusqu’au 30 novembre 2027 |
 | Pass Streamer | $19, paiement unique | tout ce que contient le Pass Nouvel An, plus une chaîne sur votre profil, votre propre image et une coche dans le chat, et une place dans l’onglet « Streamers », pour la même durée |
 
-Le contenu du Pass est décrit dans les [Conditions d’utilisation](/terms/) et sur la [page des tarifs](/pricing/). Les prix incluent les taxes applicables (comme la TVA). Il n’y a ni abonnement ni renouvellement automatique. Le Pass n’est plus vendu après la fin de la célébration 2026/27. Vous devez avoir 18 ans ou plus pour acheter.
+Le contenu du Pass est décrit dans les [Conditions d’utilisation](/terms/) et sur la [page des tarifs](/pricing/). Les prix incluent les taxes applicables (comme la TVA). Il n’y a ni abonnement ni renouvellement automatique. Après la célébration 2026/27, le Pass est vendu jusqu’au 14 janvier 2027 inclus. Vous devez avoir 18 ans ou plus pour acheter.
 
 ## Comment fonctionne le paiement {#payment}
 

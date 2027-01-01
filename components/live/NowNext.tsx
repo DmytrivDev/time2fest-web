@@ -1,6 +1,6 @@
 'use client';
 
-import { PASS_ON_SALE } from '@/lib/pass/sale';
+import { PASS_PROMOTED } from '@/lib/pass/sale';
 import NextLink from 'next/link';
 import { useId, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -254,7 +254,7 @@ export function NowNext({
           <p className={s.lockedText}>{t.rich('mineLockedText', { b: (c) => <b className="font-bold">{c}</b> })}</p>
           <span className={s.lockedActions}>
             {onGetPass ? (
-              <Button disabled={!PASS_ON_SALE} variant="coral" compact iconLeft="ticket" data-action="get-pass" onClick={onGetPass}>
+              <Button disabled={!PASS_PROMOTED} variant="coral" compact iconLeft="ticket" data-action="get-pass" onClick={onGetPass}>
                 {t('mineLockedGet', { price: formatUsd(passPrice) })}
               </Button>
             ) : null}

@@ -8,7 +8,7 @@
  * з «Оформити пас» і «Дізнатись більше» (правка власника 2026-10-30: не вікно, а акордеон на місці); унизу — картка пасу.
  * Далі «Мій нік і прапор» (олівець → O-NICK) і «Правила чату».
  */
-import { PASS_ON_SALE, SALE_OFF_STYLE } from '@/lib/pass/sale';
+import { PASS_PROMOTED, SALE_OFF_STYLE } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { useId, useState, type Ref } from 'react';
@@ -129,9 +129,9 @@ export function ChatSettings({
                       <button
                         type="button"
                         onClick={onGetPass}
-                        disabled={!PASS_ON_SALE}
+                        disabled={!PASS_PROMOTED}
                         className={cn('t2f-focus t2f-transition', s.cardBtn, s.lockBtn)}
-                        style={PASS_ON_SALE ? undefined : SALE_OFF_STYLE}
+                        style={PASS_PROMOTED ? undefined : SALE_OFF_STYLE}
                       >
                         {t('getPass', { price: formatUsd(passPrice) })}
                       </button>

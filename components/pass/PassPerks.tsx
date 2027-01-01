@@ -7,6 +7,7 @@
  */
 import { useSitePath } from '@/lib/auth/paths';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
+import { PASS_AFTER } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { useId, useState } from 'react';
@@ -187,6 +188,8 @@ const SHOWCASE_PERKS: {
   { key: 'chatx', icon: 'translate', Preview: MiniChatx },
   { key: 'card', icon: 'card', Preview: MiniCard },
 ];
+/** Після свята - лише те, що ще працює, картка першою: графік з нагадуваннями й тихий режим були на саме свято. */
+const SHOWN_PERKS = PASS_AFTER ? (['card', 'chat', 'chatx'] as const).flatMap((k) => SHOWCASE_PERKS.filter((x) => x.key === k)) : SHOWCASE_PERKS;
 
 type PerkKey = (typeof SHOWCASE_PERKS)[number]['key'];
 
@@ -248,9 +251,10 @@ function PerkPanel({
  */
 export function PassPerksShowcase() {
   const t = useTranslations('pass.perks');
+  const tj = useTranslations('offers.journey');
   const compare = useCompare();
   const uid = useId();
-  const [active, setActive] = useState<PerkKey>('schedule');
+  const [active, setActive] = useState<PerkKey>(PASS_AFTER ? 'card' : 'schedule');
   const current = SHOWCASE_PERKS.find((p) => p.key === active);
   return (
     <section
@@ -271,12 +275,12 @@ export function PassPerksShowcase() {
         <span aria-hidden="true" className={s.perksFreeDot}>
           <Icon name="chat" size={15} />
         </span>
-        {t('free')}
+        {PASS_AFTER ? tj('note') : t('free')}
       </p>
       <p className={s.perksHint}>{t('hint')}</p>
       <div className={cn(s.gold, s.showcase)}>
         <ul className={s.perkList}>
-          {SHOWCASE_PERKS.map((perk) => {
+          {SHOWN_PERKS.map((perk) => {
             const on = perk.key === active;
             const cmp = compare(perk.key);
             return (
@@ -345,7 +349,7 @@ export function PassPerksCompact() {
         <span>{p('priceNote', SEASON_VALUES)}</span>
       </div>
       <ul className={s.compact}>
-        {PASS_PERKS.map(({ key, icon }) => (
+        {(PASS_AFTER ? SHOWN_PERKS : PASS_PERKS).map(({ key, icon }) => (
           <li key={key}>
             <span aria-hidden="true" className={cn(s.dot, s.dot28)}>
               <Icon name={icon} size={15} />

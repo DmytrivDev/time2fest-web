@@ -9,7 +9,7 @@
  * Картка оформлення одразу в режимі «У подарунок». Телефон: кнопка веде до картки; десктоп (≥ 1024): картка вже поруч і
  * закріплена — кнопка підсвічує її й ставить курсор у перше поле.
  */
-import { PASS_ON_SALE } from '@/lib/pass/sale';
+import { PASS_PROMOTED } from '@/lib/pass/sale';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { authStyles as a } from '@/components/auth/AuthParts';
@@ -47,7 +47,7 @@ export function useGiftEntry(): boolean {
   useEffect(() => {
     const root = document.documentElement;
     const read = () => {
-      if (!PASS_ON_SALE || !isGiftAddress()) return;
+      if (!PASS_PROMOTED || !isGiftAddress()) return;
       // Картка — «У подарунок» і з вимкненим екраном: людина прийшла по подарунок.
       if (usePassStore.getState().phase === 'form') usePassStore.getState().setMode('gift');
       if (root.getAttribute(OFF) === 'off') return;
@@ -99,7 +99,7 @@ export function GiftHero() {
   const locale = useLocale();
   const price = useSitePrices().pass;
   // Продаж закрито: `#gift` і `?gift` показують звичайну сторінку паса.
-  if (!PASS_ON_SALE) return null;
+  if (!PASS_PROMOTED) return null;
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: MARK }} />

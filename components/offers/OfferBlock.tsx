@@ -13,7 +13,7 @@
  * Картки «Чайові · Скажи тост на весь світ» тут більше немає (рішення власника 2026-11-12): тост доступний усім і
  * завжди — смуга тостів під плеєром, келих у полі чату, «Підтримати».
  */
-import { PASS_ON_SALE } from '@/lib/pass/sale';
+import { PASS_PROMOTED } from '@/lib/pass/sale';
 import { useEffect, useRef, useState } from 'react';
 import { usePassDetails } from '@/components/pass/PassWindow';
 import { Reveal } from '@/components/primitives/Reveal';
@@ -40,7 +40,7 @@ export function OfferBlock({ className }: { className?: string }) {
   const hasPass = useHasPass();
   const shownNow = useGuestStore((g): boolean => {
     // Продаж закрито - картки немає (власник 2027-01-01).
-    if (hasPass || !PASS_ON_SALE) return false;
+    if (hasPass || !PASS_PROMOTED) return false;
     const last = g.offers.history.findLast((e) => e.kind === 'pass-offer');
     return !!last && last.dismissedAt === undefined;
   });

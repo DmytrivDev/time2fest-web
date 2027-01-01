@@ -13,7 +13,8 @@
  */
 import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
-import { PASS_ON_SALE } from '@/lib/pass/sale';
+import { useNow } from '@/lib/time/TimeProvider';
+import { PASS_AFTER, PASS_PROMOTED, saleOpenAt } from '@/lib/pass/sale';
 import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
@@ -385,6 +386,7 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
       }}
     >
       {!stream ? <Head signed={false} /> : null}
+      <AfterNote />
       {opening ? null : <GiftChoice />}
       {giftMode || opening ? (
         <p className={a.hint} style={{ marginTop: '0.25rem' }} data-row="gift-guest-note">
@@ -442,6 +444,7 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
       }}
     >
       {!stream ? <Head signed /> : null}
+      <AfterNote />
       <GiftChoice />
       {giftMode ? <GiftFields /> : null}
       <AccountRow
@@ -783,7 +786,7 @@ function StreamerMore() {
   const ts = useTranslations('streamer.buy');
   const { ready } = useMyStreamer();
   const { product } = useStreamerProduct();
-  if (!ready || !product || !PASS_ON_SALE) return null;
+  if (!ready || !product || !PASS_PROMOTED) return null;
   return (
     <button
       type="button"
@@ -802,7 +805,7 @@ function StreamerMore() {
 /** З пасом: «Купити пас у подарунок» — та сама картка в режимі подарунка (SPEC-26). */
 function GiftMore() {
   const tg = useTranslations('gift.form');
-  if (!PASS_ON_SALE) return null;
+  if (!PASS_PROMOTED) return null;
   return (
     <button
       type="button"
@@ -834,6 +837,17 @@ function WithRefund({ variant, children }: { variant: PassBuyVariant; children: 
 }
 
 /** Продаж закрито (`lib/pass/sale.ts`): ціна й неактивна кнопка замість входу, згод і оплати. */
+/** Після свята - чесно, що пас дає тепер (власник 2027-01-01). */
+function AfterNote() {
+  const t = useTranslations('offers.journey');
+  if (!PASS_AFTER) return null;
+  return (
+    <p className={s.text} style={{ marginTop: '0.75rem' }} data-row="after-note">
+      {t('note')}
+    </p>
+  );
+}
+
 function SaleClosed({ variant }: { variant: PassBuyVariant }) {
   const t = useTranslations('pass.buy');
   const price = formatUsd(useSitePrices().pass);
@@ -873,6 +887,7 @@ function useSelfNextTime() {
 
 /** Тіло картки оформлення за поточним станом. */
 export function PassBuy(props: PassBuyProps) {
+  const now = useNow({ granularity: 'minute' });
   useSelfNextTime();
   const view = usePassView();
   const signedIn = (useSession().session?.user ?? null) !== null;
@@ -886,7 +901,8 @@ export function PassBuy(props: PassBuyProps) {
     return <SignInCard variant={variant} initialStep={{ kind: 'code' }} />;
   }
   // Лишаються тільки результати вже зробленого: оплата в дорозі, куплений пас, подарунок з листа.
-  if (!PASS_ON_SALE && !(view === 'giftReady' || view === 'success' || view === 'active' || view === 'pending')) {
+  const open = saleOpenAt(now);
+  if (!open && !(view === 'giftReady' || view === 'success' || view === 'active' || view === 'pending')) {
     return <WithRefund variant={variant}><SaleClosed variant={variant} /></WithRefund>;
   }
   switch (view) {
@@ -907,7 +923,7 @@ export function PassBuy(props: PassBuyProps) {
           </div>
         );
       }
-      if (!PASS_ON_SALE) return <SaleClosed variant={variant} />;
+      if (!open) return <SaleClosed variant={variant} />;
       return signedIn ? <SignedForm variant={variant} /> : <SignInCard variant={variant} />;
     case 'success':
       return <Success variant={variant} onDone={onDone} onCodeSent={onCodeSent} />;

@@ -1,10 +1,21 @@
 /**
- * Чи продається Новорічний пас (рішення власника 2027-01-01: після свята - ні). `NEXT_PUBLIC_PASS_SALES=off` ставить збірка
- * для time2fest.com (`scripts/site/build.mjs`, `scripts/prelaunch/build.mjs --index`); новий сезон - прибрати його там.
- * Продаж закрито: кнопки покупки неактивні, картка оформлення - ціна й неактивна кнопка, реклами паса й кнопки в шапці немає.
- * Куплені паси, сертифікати й вхід працюють. Саму оплату зупиняє перемикач `payments` на сервері.
+ * Чи продається Новорічний пас. `NEXT_PUBLIC_PASS_SALES` ставить збірка для time2fest.com (`scripts/site/build.mjs`,
+ * `scripts/prelaunch/build.mjs --index`); новий сезон - прибрати його там.
+ * - `off` - продаж закрито: кнопки неактивні, картка оформлення - ціна й неактивна кнопка;
+ * - `after` - після свята (рішення власника 2027-01-01): пас можна оформити до `PASS_SALE_UNTIL`, але шапка, картки й
+ *   кнопки функцій самого свята (графік, чат) його не пропонують - лише блок «Ми разом зустріли», паспорт, ціни й /pass/;
+ * - порожньо - звичайний продаж.
+ * Оплату на сервері закривають `T2F_PASS_SALE_END` (та сама дата) і перемикач `payments`.
  */
-export const PASS_ON_SALE = process.env.NEXT_PUBLIC_PASS_SALES !== 'off';
+const SALES = process.env.NEXT_PUBLIC_PASS_SALES;
+export const PASS_ON_SALE = SALES !== 'off';
+/** Продаж після свята: пропонуємо лише шлях і картку. */
+export const PASS_AFTER = SALES === 'after';
+/** Реклама паса й кнопки функцій свята. */
+export const PASS_PROMOTED = PASS_ON_SALE && !PASS_AFTER;
+/** Кінець продажу після свята: 14 січня включно, UTC. */
+export const PASS_SALE_UNTIL = Date.parse('2027-01-15T00:00:00Z');
+export const saleOpenAt = (now: number): boolean => PASS_ON_SALE && (!PASS_AFTER || now < PASS_SALE_UNTIL);
 
 /** Вигляд неактивної кнопки там, де в її стилів свого немає. */
 export const SALE_OFF_STYLE = { background: 'transparent', border: '1px solid var(--color-border)', color: 'var(--color-text-muted)', cursor: 'not-allowed', boxShadow: 'none' } as const;

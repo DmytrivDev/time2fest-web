@@ -7,7 +7,7 @@
  * порожні місця. Переваги графіка, рядок про решту пасу, «Усе про пас» (спокійна кнопка), унизу — «Оформити пас» і
  * «Закрити». Безплатного нагадування тут немає (правка власника).
  */
-import { PASS_ON_SALE } from '@/lib/pass/sale';
+import { PASS_PROMOTED } from '@/lib/pass/sale';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
@@ -83,7 +83,7 @@ export function ScheduleGate({ city, flagCode, time, onGetPass, onPassInfo, onCl
         </Button>
       </div>
       <div className="sticky bottom-0 flex flex-col gap-2 border-t border-border bg-surface px-4 pb-4 pt-3 max-md:gap-1.5 max-md:pb-3 max-md:pt-2.5" data-row="buy">
-        <Button disabled={!PASS_ON_SALE} variant="coral" size="lg" iconLeft="ticket" data-action="get-pass" onClick={onGetPass} className="w-full">
+        <Button disabled={!PASS_PROMOTED} variant="coral" size="lg" iconLeft="ticket" data-action="get-pass" onClick={onGetPass} className="w-full">
           {t('get', { price: formatUsd(passPrice) })}
         </Button>
         {/* Телефон (5.13; з 29.12.2026 - на обох статусах): «Закрити» прибрано — у шторки є × і свайп униз, вмісту більше місця. */}
