@@ -1,5 +1,5 @@
 /** SPEC-17 W10 — pure order rules: state machine [П-3] (AC-18, EC-3, EC-4, [А24]), return path (AC-8), consent (AC-6), match. */
-import { ORDER_STATUSES, type OrderStatus } from '@time2fest/contracts';
+import { LEGAL_TEXT_VERSIONS, ORDER_STATUSES, type OrderStatus } from '@time2fest/contracts';
 import { describe, expect, it } from 'vitest';
 import { consentRecord, orderLocale } from '../../src/domain/payments/consent';
 import { matchPayment } from '../../src/domain/payments/match';
@@ -167,9 +167,9 @@ describe('safeReturnPath (AC-8)', () => {
 });
 
 describe('consent (AC-6) and locale', () => {
-  const ok = { age18: true, immediateSupply: true, textVersion: '2026-12-21' };
+  const ok = { age18: true, immediateSupply: true, textVersion: LEGAL_TEXT_VERSIONS.at(-1)! };
   it('valid consent stores both instants and the version', () => {
-    expect(consentRecord(ok, 42)).toEqual({ age18At: 42, supplyAt: 42, textVersion: '2026-12-21' });
+    expect(consentRecord(ok, 42)).toEqual({ age18At: 42, supplyAt: 42, textVersion: LEGAL_TEXT_VERSIONS.at(-1)! });
   });
   for (const bad of [{ ...ok, age18: false }, { ...ok, immediateSupply: 'true' }, { ...ok, textVersion: '1999-01-01' }, { age18: true }, null, 'yes'])
     it(`refuses ${JSON.stringify(bad)}`, () => expect(consentRecord(bad, 1)).toBeNull());
