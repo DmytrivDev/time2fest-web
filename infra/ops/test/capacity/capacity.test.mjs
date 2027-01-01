@@ -175,7 +175,7 @@ describe('capacity: виконання', () => {
     const w = world({ nodes: [{ ...MAIN, size: 's-1vcpu-2gb' }], envSizes: DO_ENV_SIZES });
     const plan = await w.run('plan');
     expect(plan.code).toBe(0);
-    expect(plan.text).toContain('дозволені s-1vcpu-2gb, s-2vcpu-2gb, s-2vcpu-4gb, s-4vcpu-8gb; поза сезоном s-1vcpu-2gb');
+    expect(plan.text).toContain('дозволені s-1vcpu-2gb, s-1vcpu-2gb-intel, s-2vcpu-2gb, s-2vcpu-4gb, s-4vcpu-8gb; поза сезоном s-1vcpu-2gb');
     expect(plan.text).toContain('s-1vcpu-2gb — 1 vCPU, 2048 MB RAM, диск 50 GB — $0.01786/год');
     expect(plan.text).toContain('s-2vcpu-2gb — 2 vCPU, 2048 MB RAM, диск 60 GB — $0.02679/год');
     const night = await w.run('night', '--size', 's-4vcpu-8gb');
