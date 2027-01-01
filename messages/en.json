@@ -311,7 +311,8 @@
       "deleting": "Deleting…",
       "deleteFailed": "Couldn’t delete the account — check your connection and try again.",
       "downloadFailed": "Couldn’t prepare the file — try again."
-    }
+    },
+    "gifts": "My gifts"
   },
   "notif": {
     "title": "Notifications",
@@ -508,7 +509,8 @@
     "room": "Viewing room",
     "roomHint": "Several streams side by side",
     "partyHint": "For your TV or projector",
-    "rating": "Celebration ranking"
+    "rating": "Celebration ranking",
+    "gifts": "My gifts"
   },
   "a11y": {
     "skipToContent": "Skip to content",
@@ -1892,9 +1894,9 @@
       "card": "A “My New Years” card with all your stamps to share",
       "passport": "My passport",
       "buy": "Get the Pass · {price}",
-      "note": "The Pass opens your journey on the map, the “My New Years” card and the “First season” badge. The next New Year, 2027/28, is already included: the Pass works until 15 January 2028.",
+      "note": "The Pass opens your journey on the map, the “My New Years” card and a printable poster. The next New Year, 2027/28, is already included: the Pass works until 15 January 2028.",
       "next": "The next New Year, 2027/28, is already included",
-      "extras": "The “First season” badge in the chat and passport"
+      "extras": "A printable poster of your journey and the “First season” badge"
     }
   },
   "pass": {
@@ -1924,7 +1926,7 @@
       "title": "New Year Pass",
       "priceNote": "one-time, for the whole season · no subscription",
       "activeNote": "until 15 January 2028",
-      "lead": "Your journey on the map, a card to keep - and the next New Year, 2027/28, is already included",
+      "lead": "Your journey on the map, a card and a poster to keep - and the next New Year, 2027/28, is already included",
       "active": "Active",
       "activeNight": "Pass valid until 15 January 2028",
       "ticketLabel": "New Year Pass 2026/27",
@@ -2474,7 +2476,8 @@
       "pathTitle": "Journey and series",
       "pathText": "the journey map for the celebration and “Share the journey” — with the New Year Pass",
       "saved": "Your passport is saved on this device. <signIn>Sign in</signIn> and it will be with you on any device."
-    }
+    },
+    "myGifts": "My gifts"
   },
   "schedulePage": {
     "title": "My schedule",
@@ -3249,6 +3252,10 @@
       "about": {
         "title": "What Is Time2Fest: New Year Around the World",
         "description": "Follow midnight through 38 time zones: live New Year streams, a watch room, party mode, chat, passport stamps and games. Watching is free."
+      },
+      "myGifts": {
+        "title": "My gifts",
+        "description": "A poster, a card, a first-season certificate and the next New Year in your Pass."
       }
     },
     "header": {
@@ -4061,6 +4068,103 @@
       "sleet": "Sleet",
       "snow": "Snow",
       "heavy-snow": "Heavy snow"
+    }
+  },
+  "myGifts": {
+    "metaTitle": "My gifts - Time2Fest",
+    "eyebrow": "New Year Pass",
+    "title": "Your gifts are ready",
+    "lead": "Everything you keep after the celebration: a card, a poster, your place in the first season and the next New Year.",
+    "leadEmpty": "Your place in the first season and the next New Year are already yours. The poster and the card are made from stamps, and your passport has none yet.",
+    "all": "Download everything",
+    "allNote": "One archive: the cards, both posters and the certificate",
+    "passport": "My passport",
+    "busy": "Preparing…",
+    "failed": "The file could not be prepared. Try again.",
+    "picFailed": "The picture did not load.",
+    "retry": "Try again",
+    "member": {
+      "kind": "New Year Pass",
+      "title": "First season",
+      "result": "{count, plural, one {# New Year} other {# New Years}} · {countries, plural, one {# country} other {# countries}}",
+      "name": "Pass holder",
+      "until": "Valid until",
+      "untilDate": "15 January 2028",
+      "save": "Save the certificate"
+    },
+    "poster": {
+      "title": "A poster of your journey",
+      "text": "Choose a style. You can download both.",
+      "garland": "Garlands over the cities",
+      "paper": "Paper map",
+      "pdf": "PDF to print, A3",
+      "png": "PNG picture",
+      "note": "Print it at home on A4 or at a print shop on A3."
+    },
+    "card": {
+      "title": "A card for friends",
+      "text": "Your New Years and the flags of the countries in one picture.",
+      "format": "Card format",
+      "story": "For stories",
+      "square": "Square",
+      "save": "Download",
+      "share": "Share",
+      "altStory": "Card for stories",
+      "altSquare": "Square card"
+    },
+    "next": {
+      "title": "The next New Year is already yours",
+      "text": "No need to pay again. On 31 December 2027 sign in to your account: the schedule, reminders and chat translation will already be working.",
+      "calendar": "Add to calendar",
+      "eventTitle": "New Year 2028 on Time2Fest"
+    },
+    "none": {
+      "title": "This is where the New Year Pass gifts live",
+      "text": "A poster of your journey in two styles, a first-season certificate and the next New Year. The card for friends is free, you will find it in your passport.",
+      "pass": "What the Pass gives",
+      "signIn": "Sign in",
+      "card": "My card"
+    },
+    "pass": {
+      "until": "Until 14 January",
+      "title": "Keep your New Year 2027",
+      "lead": "A poster of your journey, a place in the first season and the next New Year - in one Pass.",
+      "titleActive": "Your gifts are ready",
+      "leadActive": "The poster, the card and the first-season certificate are waiting on one page.",
+      "open": "My gifts",
+      "buy": "Get the Pass · {price}",
+      "once": "One payment, no subscription",
+      "altGarland": "Example poster: a world map with the journey and the cities under garlands",
+      "altPaper": "Example poster: a paper map with numbered cities",
+      "altCard": "Example card: the number of New Years and the flags of the countries",
+      "guides": "What is inside and how it works",
+      "poster": {
+        "title": "A poster of your journey",
+        "text": "A world map with every city where we met the New Year together and the time of each midnight on your clock. Two styles to choose from. The same journey also opens in your passport on the site.",
+        "s1": "Get the Pass. The poster is put together from your stamps.",
+        "s2": "Choose a style: festive garlands or a paper map.",
+        "s3": "Download the PDF and print it: at home on A4 or at a print shop on A3."
+      },
+      "badge": {
+        "title": "The “First season” badge",
+        "text": "Time2Fest has held its first celebration, and we were there together. The badge stays with you for good.",
+        "s1": "It appears next to your name in the chat and in your passport.",
+        "s2": "It comes with a certificate in your name that you can save.",
+        "s3": "After 14 January it can no longer be earned.",
+        "nick": "Olena",
+        "msg": "27 countries in one New Year!"
+      },
+      "next": {
+        "title": "The next New Year is included",
+        "text": "On 31 December 2027 sign in to your account. The schedule, reminders and chat translation will turn on with no new payment. The Pass works until 15 January 2028."
+      },
+      "card": {
+        "title": "A card for friends, free",
+        "text": "It is yours even without the Pass if you have at least one stamp.",
+        "s1": "Open your passport on the site.",
+        "s2": "Choose a format: for stories or square.",
+        "s3": "Download it or send it to friends right away."
+      }
     }
   }
 }

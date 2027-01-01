@@ -311,7 +311,8 @@
       "deleting": "Suppression…",
       "deleteFailed": "Impossible de supprimer le compte. Vérifie ta connexion et réessaie.",
       "downloadFailed": "Impossible de préparer le fichier. Réessaie."
-    }
+    },
+    "gifts": "Mes cadeaux"
   },
   "notif": {
     "title": "Notifications",
@@ -508,7 +509,8 @@
     "room": "Salon de visionnage",
     "roomHint": "Plusieurs diffusions côte à côte",
     "partyHint": "Pour la télé ou le projecteur",
-    "rating": "Classement des célébrations"
+    "rating": "Classement des célébrations",
+    "gifts": "Mes cadeaux"
   },
   "a11y": {
     "skipToContent": "Aller au contenu",
@@ -1892,9 +1894,9 @@
       "card": "La carte « Mes Nouvel An » avec tous tes tampons à partager",
       "passport": "Mon passeport",
       "buy": "Obtenir le Pass · {price}",
-      "note": "Le Pass ouvre ton parcours sur la carte, la carte « Mes Nouvel An » et le badge « Première saison ». Le prochain Nouvel An, 2027/28, est déjà inclus : le Pass fonctionne jusqu’au 15 janvier 2028.",
+      "note": "Le Pass ouvre ton parcours sur la carte, la carte « Mes Nouvel An » et une affiche à imprimer. Le prochain Nouvel An, 2027/28, est déjà inclus : le Pass fonctionne jusqu’au 15 janvier 2028.",
       "next": "Le prochain Nouvel An, 2027/28, est déjà inclus",
-      "extras": "Le badge « Première saison » dans le chat et le passeport"
+      "extras": "Une affiche de ton parcours à imprimer et le badge « Première saison »"
     }
   },
   "pass": {
@@ -1924,7 +1926,7 @@
       "title": "Pass Nouvel An",
       "priceNote": "paiement unique, pour toute la saison · sans abonnement",
       "activeNote": "jusqu’au 15 janvier 2028",
-      "lead": "Ton parcours sur la carte, une carte en souvenir, et le prochain Nouvel An, 2027/28, déjà inclus",
+      "lead": "Ton parcours sur la carte, une carte et une affiche en souvenir, et le prochain Nouvel An, 2027/28, déjà inclus",
       "active": "Actif",
       "activeNight": "Pass valable jusqu’au 15 janvier 2028",
       "ticketLabel": "Pass Nouvel An 2026/27",
@@ -2474,7 +2476,8 @@
       "pathTitle": "Parcours et séries",
       "pathText": "la carte de ton parcours de la fête et « Partager le parcours » : avec le Pass Nouvel An",
       "saved": "Le passeport est enregistré sur cet appareil. <signIn>Connecte-toi</signIn> et il te suivra sur tous tes appareils."
-    }
+    },
+    "myGifts": "Mes cadeaux"
   },
   "schedulePage": {
     "title": "Mon programme",
@@ -3253,6 +3256,10 @@
       "about": {
         "title": "Time2Fest, c’est quoi ? Le Nouvel An autour du monde",
         "description": "Suis minuit à travers 38 fuseaux horaires : Nouvel An en direct, salle de visionnage, mode soirée, chat, tampons et jeux. Regarder est gratuit."
+      },
+      "myGifts": {
+        "title": "Mes cadeaux",
+        "description": "Une affiche, une carte, le certificat de la première saison et le prochain Nouvel An dans ton Pass."
       }
     },
     "header": {
@@ -4064,6 +4071,103 @@
       "sleet": "Neige fondue",
       "snow": "Neige",
       "heavy-snow": "Fortes chutes de neige"
+    }
+  },
+  "myGifts": {
+    "metaTitle": "Mes cadeaux - Time2Fest",
+    "eyebrow": "Pass Nouvel An",
+    "title": "Tes cadeaux sont prêts",
+    "lead": "Tout ce qui te reste après la fête : une carte, une affiche, ta place dans la première saison et le prochain Nouvel An.",
+    "leadEmpty": "Ta place dans la première saison et le prochain Nouvel An sont déjà à toi. L’affiche et la carte se composent à partir des tampons, et ton passeport n’en a pas encore.",
+    "all": "Tout télécharger",
+    "allNote": "Une seule archive : les cartes, les deux affiches et le certificat",
+    "passport": "Mon passeport",
+    "busy": "Préparation…",
+    "failed": "Impossible de préparer le fichier. Réessaie.",
+    "picFailed": "L’image ne s’est pas chargée.",
+    "retry": "Réessayer",
+    "member": {
+      "kind": "Pass Nouvel An",
+      "title": "Première saison",
+      "result": "{count, plural, one {# Nouvel An} other {# Nouvel An}} · {countries, plural, one {# pays} other {# pays}}",
+      "name": "Pass au nom de",
+      "until": "Valable jusqu’au",
+      "untilDate": "15 janvier 2028",
+      "save": "Enregistrer le certificat"
+    },
+    "poster": {
+      "title": "L’affiche de ton parcours",
+      "text": "Choisis un style. Tu peux télécharger les deux.",
+      "garland": "Guirlandes au-dessus des villes",
+      "paper": "Carte en papier",
+      "pdf": "PDF à imprimer, A3",
+      "png": "Image PNG",
+      "note": "À imprimer chez toi en A4 ou chez un imprimeur en A3."
+    },
+    "card": {
+      "title": "Une carte pour tes amis",
+      "text": "Tes Nouvel An et les drapeaux des pays en une seule image.",
+      "format": "Format de la carte",
+      "story": "Pour les stories",
+      "square": "Carrée",
+      "save": "Télécharger",
+      "share": "Partager",
+      "altStory": "Carte pour les stories",
+      "altSquare": "Carte carrée"
+    },
+    "next": {
+      "title": "Le prochain Nouvel An est déjà à toi",
+      "text": "Pas besoin de payer à nouveau. Le 31 décembre 2027, connecte-toi à ton compte : le programme, les rappels et la traduction du chat fonctionneront déjà.",
+      "calendar": "Ajouter au calendrier",
+      "eventTitle": "Nouvel An 2028 sur Time2Fest"
+    },
+    "none": {
+      "title": "Ici vivent les cadeaux du Pass Nouvel An",
+      "text": "Une affiche de ton parcours en deux styles, le certificat de la première saison et le prochain Nouvel An. La carte pour tes amis est gratuite, elle est dans ton passeport.",
+      "pass": "Ce que donne le Pass",
+      "signIn": "Se connecter",
+      "card": "Ma carte"
+    },
+    "pass": {
+      "until": "Jusqu’au 14 janvier",
+      "title": "Garde ton Nouvel An 2027",
+      "lead": "L’affiche de ton parcours, une place dans la première saison et le prochain Nouvel An, dans un seul Pass.",
+      "titleActive": "Tes cadeaux sont prêts",
+      "leadActive": "L’affiche, la carte et le certificat de la première saison t’attendent sur une seule page.",
+      "open": "Mes cadeaux",
+      "buy": "Obtenir le Pass · {price}",
+      "once": "Un seul paiement, sans abonnement",
+      "altGarland": "Exemple d’affiche : une carte du monde avec le parcours et les villes sous des guirlandes",
+      "altPaper": "Exemple d’affiche : une carte en papier avec les villes numérotées",
+      "altCard": "Exemple de carte : le nombre de Nouvel An et les drapeaux des pays",
+      "guides": "Ce qu’il contient et comment ça marche",
+      "poster": {
+        "title": "L’affiche de ton parcours",
+        "text": "Une carte du monde avec toutes les villes où nous avons fêté le Nouvel An ensemble et l’heure de chaque minuit à ta montre. Deux styles au choix. Le même parcours s’ouvre aussi dans ton passeport sur le site.",
+        "s1": "Obtiens le Pass. L’affiche se compose toute seule à partir de tes tampons.",
+        "s2": "Choisis un style : guirlandes de fête ou carte en papier.",
+        "s3": "Télécharge le PDF et imprime-le : chez toi en A4 ou chez un imprimeur en A3."
+      },
+      "badge": {
+        "title": "Le badge « Première saison »",
+        "text": "Time2Fest a vécu sa première fête, et nous y étions ensemble. Le badge reste à toi pour toujours.",
+        "s1": "Il apparaît à côté de ton nom dans le chat et dans le passeport.",
+        "s2": "Il vient avec un certificat à ton nom que tu peux enregistrer.",
+        "s3": "Après le 14 janvier, il ne sera plus possible de l’obtenir.",
+        "nick": "Olena",
+        "msg": "27 pays en un seul Nouvel An !"
+      },
+      "next": {
+        "title": "Le prochain Nouvel An est inclus",
+        "text": "Le 31 décembre 2027, connecte-toi à ton compte. Le programme, les rappels et la traduction du chat s’activeront sans nouveau paiement. Le Pass fonctionne jusqu’au 15 janvier 2028."
+      },
+      "card": {
+        "title": "Une carte pour tes amis, gratuite",
+        "text": "Elle est à toi même sans le Pass si tu as au moins un tampon.",
+        "s1": "Ouvre ton passeport sur le site.",
+        "s2": "Choisis le format : pour les stories ou carrée.",
+        "s3": "Télécharge-la ou envoie-la tout de suite à tes amis."
+      }
     }
   }
 }

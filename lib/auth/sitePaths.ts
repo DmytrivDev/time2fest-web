@@ -11,6 +11,7 @@ export const SITE_PATHS = {
   schedule: '/schedule/',
   pass: '/pass/',
   passport: '/passport/',
+  gifts: '/my-gifts/',
   payments: '/refunds/',
   terms: '/terms/',
   privacy: '/privacy/',

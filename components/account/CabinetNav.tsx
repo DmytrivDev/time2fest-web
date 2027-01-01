@@ -13,6 +13,7 @@ import { CLOSE_MS } from '@/components/shell/OverlayManager';
 import { authActions } from '@/lib/api/hooks/auth';
 import { useStamps } from '@/lib/api/hooks/passport';
 import { hasSitePage, useSitePath } from '@/lib/auth/paths';
+import { PASS_AFTER } from '@/lib/pass/sale';
 import { SECTIONS, type SectionId } from './accountSections';
 import s from './account.module.css';
 
@@ -74,6 +75,17 @@ export function CabinetNav({ active, hasPass, onPick }: { active: SectionId; has
             <Icon name="chevron-right" size={16} className={s.chev} />
           </NextLink>
         </li>
+        ) : null}
+        {PASS_AFTER && hasPass && hasSitePage('gifts') ? (
+          <li>
+            <NextLink href={path('gifts')} className={cn('t2f-focus t2f-transition', s.navItem)} data-action="nav-gifts">
+              <span aria-hidden="true" className={s.navTile}>
+                <Icon name="ticket" size={18} />
+              </span>
+              <span className={s.navText}>{t('gifts')}</span>
+              <Icon name="chevron-right" size={16} className={s.chev} />
+            </NextLink>
+          </li>
         ) : null}
         <li>
           <NextLink href={path('schedule')} className={cn('t2f-focus t2f-transition', s.navItem)}>

@@ -41,6 +41,8 @@ export function isAllowed(path, slugs = multiZoneSlugs()) {
   if (/^\/streamer(\/|$)/.test(p)) return true;
   // 2026-12-26: нова закрита сторінка заявки стримера `/apply/`.
   if (/^\/apply(\/|$)/.test(p)) return true;
+  // 2027-01-01: нова закрита сторінка «Мої подарунки» `/my-gifts/`.
+  if (/^\/my-gifts(\/|$)/.test(p)) return true;
   const m = /^\/country\/([^/]+)(?:\/|$)/.exec(p);
   return !!m && slugs.includes(m[1]);
 }

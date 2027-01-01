@@ -15,9 +15,9 @@ import type { PathPoint } from '@/lib/chat/authorPath';
 import { loadRoundFlags } from '@/lib/flags/roundFlags';
 import type { ShareRatio } from '@/lib/offers/shareImage';
 import { passportSvg, summarySvg, type SummaryText } from '@/lib/passport/summaryImage';
-import { giftCardSvg, posterPdf, posterSvg } from '@/lib/passport/memoryImage';
+import { buildCard, rasterize } from '@/lib/passport/memoryImage';
+import { useMemoryText } from '@/components/gifts/useMemory';
 import type { PassportStamp } from '@/lib/passport/passport';
-import { formatClock } from '@/lib/i18n/time';
 import { withBasePath } from '@/lib/i18n/basePath';
 
 export interface ShareSummary {
@@ -105,16 +105,26 @@ function PassportCardShare({ data }: { data: ShareSummary }) {
 /** Картка-подарунок після свята: безплатно всім, хто має штампи (рішення власника 2027-01-01). */
 function GiftCardShare({ data }: { data: ShareSummary }) {
   const t = useTranslations('passport.card');
-  const codes = [...new Set(data.rows.map((r) => r.flagCode))];
-  const flags = useFlags(codes);
-  const count = data.rows.length;
-  const text = { kicker: t('giftKicker'), line: t('giftLine', { count }), sub: t('giftSub'), brand: 'time2fest.com' };
+  const text = useMemoryText(data.rows, data.name);
+  const [cards, setCards] = useState<Record<ShareRatio, string> | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([buildCard('story', data.rows, text), buildCard('square', data.rows, text)]).then(
+      ([story, square]) => alive && setCards({ story, square }),
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [data.rows, text]);
+  const svgFor = useCallback((ratio: ShareRatio) => cards?.[ratio] ?? EMPTY_SVG, [cards]);
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   return (
     <ShareContent
       url={`${origin}${withBasePath('/')}`}
-      svgFor={(ratio: ShareRatio) => giftCardSvg(ratio, text, count, codes, flags)}
-      ready={'' in flags}
+      svgFor={svgFor}
+      renderPng={rasterize}
+      ready={!!cards}
       shareText={t('giftShare')}
       previewAlt={t('giftAlt', { cities: data.rows.map((r) => r.city).join(', ') })}
       fileStem="time2fest-new-year-2027"
@@ -122,36 +132,7 @@ function GiftCardShare({ data }: { data: ShareSummary }) {
     />
   );
 }
-
-/** «Плакат для друку» (у пасі): PDF А3 збирається на клік у браузері. */
-export function usePoster() {
-  const t = useTranslations('passport.card');
-  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
-  const make = useCallback(
-    async (data: ShareSummary) => {
-      setState('busy');
-      try {
-        const [geo, flags, { savePdf }] = await Promise.all([
-          import('@/data/zonemap.json'),
-          loadRoundFlags([...new Set(data.rows.map((r) => r.flagCode))]),
-          import('@/lib/gift/certificate'),
-        ]);
-        const svg = posterSvg(
-          { kicker: t('posterTitle'), name: data.name, stats: data.stats, route: data.route, brand: 'Time2Fest · time2fest.com' },
-          { geometry: geo.default as unknown as ZoneMapGeometry, zoneStates: data.zoneStates, visited: data.rows.map((r) => ({ zoneId: r.zoneId, iso: r.countryIso })), points: data.points },
-          data.rows.map((r) => ({ city: r.city, country: r.country, flagCode: r.flagCode, time: formatClock(r.midnightMs) })),
-          flags,
-        );
-        savePdf(await posterPdf(svg, t('posterTitle')), 'time2fest-poster-2027');
-        setState('idle');
-      } catch {
-        setState('error');
-      }
-    },
-    [t],
-  );
-  return { state, make };
-}
+const EMPTY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
 
 /** Відкрити «Поділитися шляхом» / «Поділитися паспортом» на місці чату (телефон — шторкою). */
 export function usePassportShare() {

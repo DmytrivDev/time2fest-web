@@ -2,7 +2,7 @@
 
 - **id :** `privacy` · **adresse :** `/privacy/`
 - **onglet :** Politique de confidentialité · **en bref :** quelles données nous collectons et pourquoi
-- **mis à jour :** 30 décembre 2026
+- **mis à jour :** 1er janvier 2027
 
 **En bref.** Nous collectons aussi peu de données que possible. Vous pouvez utiliser le site sans compte ; nous comptons les visites sans cookies, et l’analyse du comportement sur nos pages (Plerdy), Google Analytics et Google Ads ne fonctionnent qu’avec votre consentement. Un compte ne nécessite qu’une adresse e-mail : vous vous connectez avec un code reçu par e-mail ou avec Google. Le Pass Nouvel An est vendu par Creem, notre vendeur (merchant of record) ; vos données de carte sont transmises à Creem, pas à nous. Les notifications apparaissent dans la cloche du site, et les e-mails de rappel ne sont envoyés que si vous les activez. Le chat et les diffusions en direct ouvrent le 31 décembre 2026 ; pour discuter, vous choisissez un pseudo et un drapeau. Nous ne conservons pas votre adresse IP brute, nous ne vendons pas de données et le site n’affiche aucune publicité de tiers ; uniquement avec votre consentement, nous utilisons Google Analytics et Google Ads pour mesurer les visites et afficher nos propres annonces. La modération et la traduction du chat font appel à un seul fournisseur d’IA, Anthropic, qui ne reçoit que le texte. Avec votre consentement, nous utilisons aussi le Meta Pixel pour mesurer nos annonces sur Facebook et Instagram.
 
@@ -82,6 +82,7 @@ Si vous choisissez « Continuer avec Google », nous ne demandons à Google que 
 | Fonctionnement du site, du chat, des comptes, des tampons, du programme et des notifications | exécution d’un contrat, art. 6(1)(b) |
 | Vente et livraison du Pass, traitement des remboursements | exécution d’un contrat, art. 6(1)(b) |
 | E-mails de rappel avant minuit (désactivés par défaut ; vous les activez et pouvez les désactiver ou vous désabonner en un clic) | exécution d’un contrat, art. 6(1)(b) |
+| Un e-mail aux titulaires de comptes sur le bilan de la fête et les cadeaux (rare ; vous pouvez vous désabonner en y répondant) | intérêts légitimes, art. 6(1)(f) |
 | Traduction des messages du chat (une fonctionnalité du Pass) | exécution d’un contrat, art. 6(1)(b) |
 | Vérifier une demande de Pass Streamer et y répondre par e-mail | mesures prises à votre demande avant un contrat, art. 6(1)(b) |
 | Modération du chat et des pseudos (y compris par l’IA), signalements, interdictions, limites de fréquence, prévention de la fraude et des abus | intérêts légitimes, art. 6(1)(f) |

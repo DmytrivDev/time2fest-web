@@ -2,7 +2,7 @@
 
 - **id:** `privacy` · **ruta:** `/privacy/`
 - **pestaña:** Política de privacidad · **sobre qué:** qué datos recopilamos y por qué
-- **actualizado:** 30 de diciembre de 2026
+- **actualizado:** 1 de enero de 2027
 
 **En resumen.** Recopilamos lo mínimo posible. Puede usar el sitio sin cuenta; contamos las visitas sin cookies, y la analítica del comportamiento en nuestras páginas (Plerdy), Google Analytics y Google Ads solo funcionan con su consentimiento. Una cuenta solo necesita un correo electrónico: inicia sesión con un código enviado por correo o con Google. El Pase de Año Nuevo lo vende Creem, nuestro vendedor (merchant of record); los datos de su tarjeta los recibe Creem, no nosotros. Las notificaciones aparecen en la campana del sitio, y los correos de recordatorio solo se envían si los activa. El chat y las transmisiones en directo se abren el 31 de diciembre de 2026; para chatear elige un apodo y una bandera. No almacenamos su dirección IP sin procesar, no vendemos datos y el sitio no muestra anuncios de terceros; solo con su consentimiento usamos Google Analytics y Google Ads para medir las visitas y mostrar nuestros propios anuncios. La moderación y la traducción del chat usan un único proveedor de IA, Anthropic, que recibe solo el texto. Con su consentimiento también usamos el Meta Pixel para medir nuestros anuncios en Facebook e Instagram.
 
@@ -82,6 +82,7 @@ Si elige «Continuar con Google», solo pedimos a Google los permisos básicos d
 | Gestionar el sitio, el chat, las cuentas, los sellos, el calendario y las notificaciones | ejecución de un contrato, art. 6(1)(b) |
 | Vender y entregar el Pase, gestionar los reembolsos | ejecución de un contrato, art. 6(1)(b) |
 | Correos de recordatorio antes de la medianoche (desactivados por defecto; usted los activa y puede desactivarlos o darse de baja con un clic) | ejecución de un contrato, art. 6(1)(b) |
+| Un correo a los titulares de cuentas sobre los resultados de la celebración y los regalos (poco frecuente; puede darse de baja respondiendo a él) | intereses legítimos, art. 6(1)(f) |
 | Traducir los mensajes del chat (una función del Pase) | ejecución de un contrato, art. 6(1)(b) |
 | Comprobar una solicitud del Pase de streamer y responderla por correo electrónico | medidas a petición suya antes de un contrato, art. 6(1)(b) |
 | Moderar el chat y los apodos (también con IA), reportes, prohibiciones, límites de frecuencia, prevención del fraude y del abuso | intereses legítimos, art. 6(1)(f) |

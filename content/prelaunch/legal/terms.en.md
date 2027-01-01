@@ -54,7 +54,7 @@ We place nothing on top of the video player, do not charge for watching and do n
 
 The New Year Pass is a one-time purchase of **$7** (taxes included) that adds extra features for two New Years: 2026/27 and 2027/28. It is not a subscription and does not renew.
 
-The Pass is valid from purchase through **15 January 2028** (UTC). The 2026/27 celebration ended on 1 January 2027; after it, the Pass opens your journey on the map and the “My New Years” card, and during the 2027/28 celebration the schedule, reminders and chat features will work again. The same applies to passes bought earlier. It does not cover other holidays. It is sold through **14 January 2027** (UTC).
+The Pass is valid from purchase through **15 January 2028** (UTC). The 2026/27 celebration ended on 1 January 2027; after it, the Pass opens your journey on the map, the “My New Years” card and a printable poster, and during the 2027/28 celebration the schedule, reminders and chat features will work again. The same applies to passes bought earlier. It does not cover other holidays. It is sold through **14 January 2027** (UTC).
 
 The Pass includes, as shown on the Pass page at the moment of purchase:
 

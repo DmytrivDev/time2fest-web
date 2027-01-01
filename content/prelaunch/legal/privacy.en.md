@@ -2,7 +2,7 @@
 
 - **id:** `privacy` · **path:** `/privacy/`
 - **tab:** Privacy Policy · **about:** what data we collect and why
-- **updated:** 30 December 2026
+- **updated:** 1 January 2027
 
 **In short.** We collect as little as we can. You can use the site without an account; we count visits without cookies, and behaviour analytics on our pages (Plerdy), Google Analytics and Google Ads run only with your consent. An account needs only an email: you sign in with a code sent by email or with Google. The New Year Pass is sold by Creem, our merchant of record; your card details go to Creem, not to us. Notifications appear in the bell on the site, and reminder emails are sent only if you turn them on. Chat and live streams open on 31 December 2026; to chat you choose a nickname and a flag. We do not store your raw IP address, we do not sell data and the site shows no ads from others; with your consent only, we use Google Analytics and Google Ads to measure visits and to show our own ads. Chat moderation and translation use one AI provider, Anthropic, which receives only the text. With your consent we also use the Meta Pixel to measure our ads on Facebook and Instagram.
 
@@ -82,6 +82,7 @@ If you choose “Continue with Google”, we ask Google only for basic sign-in p
 | Running the site, the chat, accounts, stamps, schedule and notifications | performance of a contract, Art. 6(1)(b) |
 | Selling and delivering the Pass, handling refunds | performance of a contract, Art. 6(1)(b) |
 | Reminder emails before midnight (off by default; you turn them on and can turn them off or unsubscribe with one click) | performance of a contract, Art. 6(1)(b) |
+| An email to account holders about the results of the celebration and gifts (rare; you can unsubscribe by replying to it) | legitimate interests, Art. 6(1)(f) |
 | Translating chat messages (a Pass feature) | performance of a contract, Art. 6(1)(b) |
 | Checking a Streamer Pass application and replying to it by email | steps at your request before a contract, Art. 6(1)(b) |
 | Moderating the chat and nicknames (including with AI), reports, bans, rate limits, preventing fraud and abuse | legitimate interests, Art. 6(1)(f) |

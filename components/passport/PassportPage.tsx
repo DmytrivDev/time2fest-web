@@ -55,8 +55,8 @@ import { BIG_POSTCARD_ID, BigPostcard } from './BigPostcard';
 import { FlagStrip } from './FlagStrip';
 import { PassportHowTo } from './PassportHowTo';
 import { PathLock } from './PathLock';
-import { usePassportShare, usePoster } from './PassportShare';
-import { KEEPSAKES_READY, PASS_AFTER } from '@/lib/pass/sale';
+import { usePassportShare } from './PassportShare';
+import { PASS_AFTER } from '@/lib/pass/sale';
 import s from './passport.module.css';
 import { useHasPass, useProfile, useSchedule } from '@/lib/api/hooks/auth';
 import { useSitePath } from '@/lib/auth/paths';
@@ -97,7 +97,6 @@ export function PassportPage({
   const myVotes = useMyVotes();
   const overlay = useOverlay();
   const share = usePassportShare();
-  const poster = usePoster();
   const tCard = useTranslations('passport.card');
   const tBadge = useTranslations('primitives.badge');
   // Адреси сторінок — мовою сторінки на передстартовому сайті (`lib/prelaunch/paths.ts`), на сайті свята — як є.
@@ -444,30 +443,18 @@ export function PassportPage({
                 <Icon name="passport" size={18} />
                 {tMap('sharePassport')}
               </button>
-              {PASS_AFTER && KEEPSAKES_READY ? (
-                <button
-                  type="button"
-                  disabled={!rows.length || poster.state === 'busy'}
-                  aria-busy={poster.state === 'busy'}
-                  onClick={() => void poster.make(shareData)}
-                  className={cn('t2f-focus t2f-press', s.btnSecondary)}
-                  data-action="poster"
-                >
-                  <Icon name="map" size={18} />
-                  {poster.state === 'busy' ? tCard('posterBusy') : tCard('poster')}
-                </button>
+              {PASS_AFTER ? (
+                <NextLink href={sitePath('gifts')} className={cn('t2f-focus t2f-press', s.btnSecondary)} data-action="my-gifts">
+                  <Icon name="ticket" size={18} />
+                  {t('myGifts')}
+                </NextLink>
               ) : null}
             </div>
-            {poster.state === 'error' ? (
-              <p role="alert" className={s.sub}>
-                {tCard('posterError')}
-              </p>
-            ) : null}
           </>
         ) : null}
       </section>
 
-      {PASS_AFTER && KEEPSAKES_READY && rows.length ? (
+      {PASS_AFTER && rows.length ? (
         <section id="card" className={s.box} aria-labelledby="passport-gift" data-passport-gift="" style={{ scrollMarginTop: '5rem' }}>
           <h2 id="passport-gift" className={s.h2}>
             {tCard('giftTitle')}

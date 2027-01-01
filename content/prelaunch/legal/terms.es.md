@@ -54,7 +54,7 @@ No colocamos nada encima del reproductor de vídeo, no cobramos por ver y no rec
 
 El Pase de Año Nuevo es una compra única de **$7** (impuestos incluidos) que añade funciones adicionales para dos Años Nuevos: 2026/27 y 2027/28. No es una suscripción y no se renueva.
 
-El Pase es válido desde la compra hasta el **15 de enero de 2028** inclusive (UTC). La celebración 2026/27 terminó el 1 de enero de 2027; después, el Pase abre su recorrido en el mapa y la tarjeta «Mis Años Nuevos», y durante la celebración 2027/28 volverán a funcionar el programa, los recordatorios y las funciones del chat. Lo mismo se aplica a los pases comprados antes. No cubre otras festividades. Se vende hasta el **14 de enero de 2027** inclusive (UTC).
+El Pase es válido desde la compra hasta el **15 de enero de 2028** inclusive (UTC). La celebración 2026/27 terminó el 1 de enero de 2027; después, el Pase abre su recorrido en el mapa, la tarjeta «Mis Años Nuevos» y un póster para imprimir, y durante la celebración 2027/28 volverán a funcionar el programa, los recordatorios y las funciones del chat. Lo mismo se aplica a los pases comprados antes. No cubre otras festividades. Se vende hasta el **14 de enero de 2027** inclusive (UTC).
 
 El Pase incluye, tal como se muestra en la página del Pase en el momento de la compra:
 

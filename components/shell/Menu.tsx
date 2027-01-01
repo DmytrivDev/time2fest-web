@@ -14,6 +14,7 @@ import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { isLocale } from '@/i18n/locales';
 import { useLocaleLinks } from '@/lib/i18n/localeLinks';
 import { PREFEST } from '@/lib/site/status';
+import { PASS_AFTER } from '@/lib/pass/sale';
 import { rememberLocale } from '@/lib/i18n/langMemory';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { switchSuffix } from '@/lib/i18n/switchTarget';
@@ -269,6 +270,9 @@ export function MenuBody({
             current={here('/passport/')}
             onNavigate={navigate}
           />
+          {PASS_AFTER && hasPass ? (
+            <Row href="/my-gifts/" icon="ticket" title={t('gifts')} current={here('/my-gifts/')} onNavigate={navigate} />
+          ) : null}
           <Row
             href="/schedule/"
             icon="calendar"

@@ -15,6 +15,7 @@ import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
 import { useNow } from '@/lib/time/TimeProvider';
 import { PASS_AFTER, PASS_PROMOTED, saleOpenAt } from '@/lib/pass/sale';
+import { useSitePath } from '@/lib/auth/paths';
 import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
@@ -609,6 +610,18 @@ function DoneButton({ variant, onDone, ghost, mt, homeLabel }: { variant: PassBu
   );
 }
 
+/** Після свята: усе, що дає пас, - на сторінці «Мої подарунки» (власник 2027-01-01). */
+function GiftsButton({ variant, mt }: { variant: PassBuyVariant; mt: number }) {
+  const t = useTranslations('myGifts.pass');
+  const path = useSitePath();
+  if (!PASS_AFTER || variant !== 'page') return null;
+  return (
+    <NextLink href={path('gifts')} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: `${mt / 16}rem` }} data-action="to-gifts">
+      {t('open')}
+    </NextLink>
+  );
+}
+
 /** Вікно: «Детальніше про пас» під «Дивитися далі» — сторінка пасу (вікно закривається). */
 function MoreButton({ onDone }: { onDone?: () => void }) {
   const t = useTranslations('pass.buy');
@@ -646,10 +659,16 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
   const name = nick?.trim() ?? '';
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  const tg = useTranslations('myGifts');
   const works: { icon: 'ticket' | 'calendar-time' | 'filter'; key: string }[] = [
     { icon: 'ticket', key: 'worksBadge' },
-    { icon: 'calendar-time', key: 'worksSchedule' },
-    { icon: 'filter', key: 'worksQuiet' },
+    // Графік і тихий режим - на саме свято; після нього головне - подарунки.
+    ...(PASS_AFTER
+      ? []
+      : ([
+          { icon: 'calendar-time', key: 'worksSchedule' },
+          { icon: 'filter', key: 'worksQuiet' },
+        ] as const)),
   ];
   return (
     <div className={col(variant)} data-phase="success">
@@ -660,7 +679,7 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           {t('successStatus')}
         </span>
         <h3 ref={ref} tabIndex={-1} className={cn(s.successTitle, 'focus:outline-none')}>
-          {streamer ? ts('successTitle') : t('successTitle')}
+          {streamer ? ts('successTitle') : PASS_AFTER ? tg('title') : t('successTitle')}
         </h3>
       </div>
       <div role="img" aria-label={streamer ? (name ? ts('ticketLabel', { name }) : ts('ticketLabelNoName')) : name ? t('ticketLabel', { name }) : t('ticketLabelNoName')} className={s.ticket}>
@@ -703,7 +722,10 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           <GiftMore />
         </>
       ) : (
-        <DoneButton variant={variant} onDone={onDone} mt={18} />
+        <>
+          <GiftsButton variant={variant} mt={18} />
+          <DoneButton variant={variant} onDone={onDone} ghost={PASS_AFTER && variant === 'page'} mt={PASS_AFTER && variant === 'page' ? 8 : 18} />
+        </>
       )}
       {variant === 'stream' && !streamer ? <MoreButton onDone={onDone} /> : null}
       {devicePass ? (
@@ -763,7 +785,8 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
           {channel.label}
         </NextLink>
       ) : null}
-      <DoneButton variant={variant} onDone={onDone} ghost={!!streamer} mt={streamer ? 8 : 20} homeLabel={t('toHome')} />
+      <GiftsButton variant={variant} mt={streamer ? 8 : 20} />
+      <DoneButton variant={variant} onDone={onDone} ghost={!!streamer || (PASS_AFTER && variant === 'page')} mt={streamer || (PASS_AFTER && variant === 'page') ? 8 : 20} homeLabel={t('toHome')} />
       {streamer ? null : <StreamerMore />}
       <GiftMore />
       {variant === 'page' ? (
