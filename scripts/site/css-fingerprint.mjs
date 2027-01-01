@@ -145,6 +145,12 @@ const WITHOUT_OLD_MENU =
 /** The party mode countdown of the site has a style file of its own (2026-12-24): rules under an attribute the demo never sets are gone. */
 const OLD_TV = /\[data-tv-prelaunch\]/;
 
+/**
+ * Smooth scrolling of the site's own pages (`components/prelaunch/site.module.css`), moved to a lazy file with its module
+ * (2027-01-01). It waits for `[data-locale]`, which only the site's page frame sets: no page of the demo has it.
+ */
+const SITE_SCROLL = /:has\(\[data-locale\]\)\{scroll-behavior:smooth\}$/;
+
 /** The margin reset of the pre-holiday page (2026-12-24): it was stronger than the classes of the blocks and ate their margins. */
 const OLD_RESET = /_page :is\(h1,h2,h3,p\):where\(/;
 
@@ -298,7 +304,7 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const bare = (r) => r.replace(/(\.|@keyframes\s+)_?[A-Za-z0-9_-]{6}_(?=[A-Za-z])/g, '$1*_');
   const addedBare = new Set(added.filter(isNew).map(bare));
   const isRenamed = (r) => modulePrefixes(r).length > 0 && modulePrefixes(r).every((m) => !headPrefixes.has(m)) && addedBare.has(bare(r));
-  const removed = gone.filter((r) => !byOwner(r) && !isMoved(r) && !isRenamed(r) && !SAME_LOOK.test(r) && !OLD_MENU.test(r) && !OLD_TV.test(r) && !OLD_RESET.test(r) && !UNUSED_UTILITY.test(r) && !DOUBLED.test(r));
+  const removed = gone.filter((r) => !byOwner(r) && !isMoved(r) && !isRenamed(r) && !SAME_LOOK.test(r) && !OLD_MENU.test(r) && !OLD_TV.test(r) && !SITE_SCROLL.test(r) && !OLD_RESET.test(r) && !UNUSED_UTILITY.test(r) && !DOUBLED.test(r));
   const addedOther = added.filter((r) => !byOwner(r) && !isNew(r) && !SPEC27_ADDED.test(r) && !SAME_LOOK.test(r) && !WITHOUT_OLD_MENU.test(r) && !DOUBLED.test(r));
   for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
   for (const r of addedOther.slice(0, 20)) lines.push(`rule added outside a new CSS module: ${r.slice(0, 200)}`);

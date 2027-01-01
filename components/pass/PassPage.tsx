@@ -8,6 +8,7 @@
  * Від статусу залежить лише: до свята - ціна міткою біля назви й питання картками «Коротко про головне»; хто малює вікна на
  * місці оформлення (`PassSide`); чий `<main>` (до свята його ставить каркас `SiteShell`).
  */
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { GiftHero, useGiftEntry } from '@/components/gift/GiftHero';
@@ -27,10 +28,12 @@ import s from './pass.module.css';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
 const Top = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).PassTop : null;
-// Після свята: герой із плакатом і гайди подарунків; у збірках звичайного продажу їх немає зовсім.
-const After = process.env.NEXT_PUBLIC_PASS_SALES === 'after' ? (require('@/components/pass/PassGifts') as typeof import('@/components/pass/PassGifts')) : null;
 const buyCardClass = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).buyCardClass : undefined;
 /* eslint-enable @typescript-eslint/no-require-imports */
+// Після свята: герой із плакатом і гайди подарунків. `dynamic`, а не `require`: блок залежить від годинника сайту.
+const AFTER = process.env.NEXT_PUBLIC_PASS_SALES === 'after';
+const AfterHero = AFTER ? dynamic(() => import('./PassGifts').then((m) => m.PassGiftsHero)) : null;
+const AfterGuides = AFTER ? dynamic(() => import('./PassGifts').then((m) => m.PassGiftsGuides)) : null;
 const SITE = PREFEST || FULL_SITE_BUILD;
 
 /** `children` - картка оформлення (`PassSide` з `PassBuy`): її ставить `app/pass/page.tsx`, бо вона залежить від статусу. */
@@ -51,7 +54,7 @@ export function PassPage({ children }: { children: ReactNode }) {
       {/* `/pass/#gift` (реклама, власник 22.12): перший екран подарунка замість героя. */}
       <GiftHero />
       {/* Після свята (власник 2027-01-01): приклад плаката й гайд кожного подарунка замість квитка й вітрини. */}
-      {After ? <After.PassGiftsHero active={done} /> : <Hero active={done} priceLabel={PREFEST} ticket={PREFEST ? { brand: `TIME2FEST · ${SEASON_LABEL}`, seasonValue: SEASON_LABEL } : undefined} />}
+      {AfterHero ? <AfterHero active={done} /> : <Hero active={done} priceLabel={PREFEST} ticket={PREFEST ? { brand: `TIME2FEST · ${SEASON_LABEL}`, seasonValue: SEASON_LABEL } : undefined} />}
       {/* `#buy`: «Отримати пас» з головної, реклами й посилань гортає до оформлення. */}
       <section
         id={SITE ? 'buy' : undefined}
@@ -62,7 +65,7 @@ export function PassPage({ children }: { children: ReactNode }) {
       >
         {children}
       </section>
-      {After ? <After.PassGiftsGuides /> : <PassPerksShowcase />}
+      {AfterGuides ? <AfterGuides /> : <PassPerksShowcase />}
       {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
       <GiftSection hero gift={gift} className={SITE ? gap.block : undefined} />
       {SITE ? (
