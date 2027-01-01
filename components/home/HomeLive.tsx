@@ -51,6 +51,9 @@ import { WIDE_SLOT_ID } from '@/components/primitives/Panel';
 import { useStreamPicker } from '@/components/live/ActionRow';
 import { useChatColumn } from '@/components/shell/OverlayManager';
 import { OnAirNowLazy } from '@/components/live/OnAirNowLazy';
+import { worldArrived, worldArrivedScript } from '@/lib/live/worldArrived';
+import { WorldScene } from '@/components/player/WorldScene';
+import { PlayerSlot } from '@/components/player/PlayerSlot';
 import { NowNextByScreen } from '@/components/live/NowNextByScreen';
 import { useLiveData, usePeopleNow, useStreamChains } from '@/lib/api/hooks/live';
 import { chainTypesKey } from '@/lib/live/chainTypes';
@@ -106,6 +109,8 @@ function progressEdges(data: Dataset): { startLabel?: string; endLabel?: string 
     endLabel: `${formatClock(last.midnightMs)}${date ? ` · ${date}` : ''}`,
   };
 }
+
+const NEW_YEAR = Number(SEASON_VALUES.year);
 
 /** Краї «Прогресу свята», поки пояс глядача невідомий: нерозривні пробіли — рядок тієї ж висоти без тексту. */
 const EDGES_PENDING = { startLabel: '\u00a0', endLabel: '\u00a0' } as const;
@@ -262,6 +267,10 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
   const heroAtMount = useHeroAtMount(ready, airStarted);
   const FestiveHero = festive && FESTIVE_HERO_ON && heroAtMount ? FestiveHeroLazy : null;
   const airOn = ready && air?.view === 'stream';
+  // Остання північ минула (власник 2027-01-01): на місці плеєра «Весь світ у 2027», рядів «Зараз в ефірі» й «Зараз і далі» немає.
+  const arrived = ready && worldArrived(now, data);
+  const world = arrived && !watching;
+  const worldScript = FULL_SITE_BUILD ? <script dangerouslySetInnerHTML={{ __html: worldArrivedScript(getData()) }} /> : null;
   const nowNext = (layout: 'carousel' | 'stack' | 'grid', primary = true) => (
     <NowNext
       items={items}
@@ -305,9 +314,16 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
 
   return (
     <>
-      <h1 className="sr-only">{city ? t('pageHeadingLive', { place: city }) : t('pageHeadingLive', { place: 'Time2Fest' })}</h1>
+      <h1 className="sr-only">{world ? tPlayer('scene.worldTitle', { year: NEW_YEAR }) : city ? t('pageHeadingLive', { place: city }) : t('pageHeadingLive', { place: 'Time2Fest' })}</h1>
       {/* Заголовок і пас time2fest.com — над блоком плеєра, не поверх нього (перемикач `FESTIVE_HERO_ON`). */}
       {FestiveHero ? <FestiveHero live={airOn} /> : null}
+      {worldScript}
+      {world ? (
+        <>
+          <PlayerSlot id="main" fallback={<WorldScene year={NEW_YEAR} sizes="(max-width: 1199px) 100vw, 70vw" />} />
+          {chat.showButton ? <div className="flex justify-end pt-4">{chat.showButton}</div> : null}
+        </>
+      ) : (
       <PlayerBlock
         mode="broadcast"
         ready={ready}
@@ -331,14 +347,19 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
         mainLive={mainLive && mainPlace && (ownMain || !airHint) ? { place: mainPlace, onSwitch: backToAir } : null}
         airHint={airHint}
       />
+      )}
 
       {chatColumn ? (
         <div className={cn(home.column, 'pt-4')}>
           {/* Смуга тостів — одразу під рядком дій плеєра, над штампом і пропозиціями (дошка `Desk-Toast-New`). */}
           {TOASTS_ON ? <ToastStrip variant="desk" /> : null}
           {inflow}
-          {onAirNow ? <div className="mt-2" style={{ marginBottom: 32 }}>{onAirNow}</div> : null}
-          <div className="mt-2">{nowNext('carousel')}</div>
+          {arrived ? null : (
+            <div data-fest-rows="">
+              {onAirNow ? <div className="mt-2" style={{ marginBottom: 32 }}>{onAirNow}</div> : null}
+              <div className="mt-2">{nowNext('carousel')}</div>
+            </div>
+          )}
           {chat.column}
           {wideSlot ? createPortal(map, wideSlot) : null}
           <RoomTray />
@@ -354,8 +375,12 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
                 {tPlayer('peopleNowShort', { count: people })}
               </p>
             ) : null}
-            {onAirNow}
-            <NowNextByScreen render={nowNext} />
+            {arrived ? null : (
+              <div data-fest-rows="" className="contents">
+                {onAirNow}
+                <NowNextByScreen render={nowNext} />
+              </div>
+            )}
             {Sections ? null : map}
           </div>
           {Sections ? map : null}

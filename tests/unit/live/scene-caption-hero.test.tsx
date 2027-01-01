@@ -207,7 +207,7 @@ describe('заголовок над плеєром', () => {
     expect(before.view).not.toBe('stream');
     expect(homeAirStarted(before, data)).toBe(false);
     const after = currentAirEvent(Math.max(...data.zones.map((z) => z.midnightMs)) + 2 * DAY, data, data.chainsByEventId);
-    expect(after.view).toBe('festival-over');
+    expect(after.event).not.toBeNull();
     expect(homeAirStarted(after, data)).toBe(true);
     // Поточний слот пізніший за перший слот із трансляціями - той уже відіграв.
     expect(homeAirStarted({ view: 'countdown-scene', event: { ...before.event!, midnightMs: Number.MAX_SAFE_INTEGER } }, data)).toBe(true);

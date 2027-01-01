@@ -598,6 +598,8 @@
       "waitingNote": "La vidéo démarrera d’elle-même dès le début de la diffusion",
       "countdownLabel": "Avant minuit",
       "countdownLabelNext": "Avant le prochain minuit",
+      "worldTitle": "Le monde entier est en {year}",
+      "worldThanks": "Merci d’avoir fêté ça avec nous !",
       "yearLabel": "Nouvel An",
       "finalLead": "Nouvel An dans",
       "happyNewYear": "Bonne année !",

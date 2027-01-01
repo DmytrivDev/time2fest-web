@@ -37,6 +37,8 @@ import { useBroadcast, type AirPlace } from '@/lib/player/BroadcastController';
 import { useOptionalPlayer, useOptionalPlayerActions } from '@/lib/player/PlayerProvider';
 import { farAheadOfEvent, sceneAheadOfEvent, sceneStatusOf } from '@/lib/player/sceneAhead';
 import { useNow } from '@/lib/time/TimeProvider';
+import { worldArrived } from '@/lib/live/worldArrived';
+import { getData } from '@/lib/data/load';
 import { nearestLive, zoneLiveRows } from '@/lib/tv/tvData';
 import { partyStops } from '@/lib/tv/partyProgram';
 import { useOnline } from '@/lib/tv/useTvEnv';
@@ -58,9 +60,9 @@ export type TvSidebarMode = 'loading' | 'over' | 'live' | 'scene' | 'moment';
 export type TvPanel = 'tabs' | 'streams';
 
 /** Режим колонки за ефіром і часом (чиста функція — тестується окремо). */
-export function sidebarMode(input: { ready: boolean; current: AirPlace | null; momentFired: boolean; view: string | undefined }): TvSidebarMode {
+export function sidebarMode(input: { ready: boolean; current: AirPlace | null; momentFired: boolean; view: string | undefined; /** Остання північ минула: «Свято завершено». */ over?: boolean }): TvSidebarMode {
   if (!input.ready) return 'loading';
-  if (!input.current) return 'over';
+  if (!input.current || input.over) return 'over';
   if (input.momentFired) return 'moment';
   return input.view === 'stream' ? 'live' : 'scene';
 }
@@ -176,7 +178,7 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
   const momentFired = watchedSince !== null ? watchedSince >= 0 && watchedSince < HANDOVER_AFTER : (phase?.flags.momentFired ?? false);
   // До півночі місця понад 30 хв — на екрані сцена, не відео: колонка каже те саме (2026-12-25). Обране людиною грає одразу.
   const ahead = !watching && sceneAheadOfEvent(current?.event.id, now);
-  const mode = sidebarMode({ ready, current, momentFired, view: ahead ? undefined : watching ? 'stream' : air?.view });
+  const mode = sidebarMode({ ready, current, momentFired, view: ahead ? undefined : watching ? 'stream' : air?.view, over: !watching && worldArrived(now, getData()) });
   const data = useLiveData();
   const minute = Math.floor(now / 60_000) * 60_000;
   // Одне джерело для колонки: обрана вручну трансляція, інакше подія ефіру. Відлік, місто, «Як святкувати» й підпис

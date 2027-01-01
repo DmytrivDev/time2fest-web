@@ -99,7 +99,7 @@ export default {
           ...deps,
           backupKey: env.T2F_WEATHER_BACKUP_KEY,
           // Без Telegram (тестовий сайт) тривогу вважаємо доставленою: повторювати нікому.
-          alert: async (kind, x) => !token || !chat || sendTelegram(token, chat, alertText(kind, { ...x, env: ENV_TITLE[env.EDGE_ENV] }), deps),
+          alert: async (kind, x) => env.T2F_ALARMS === 'off' || !token || !chat || sendTelegram(token, chat, alertText(kind, { ...x, env: ENV_TITLE[env.EDGE_ENV] }), deps),
         }).catch(() => {
           console.log('weather: failed');
         }),

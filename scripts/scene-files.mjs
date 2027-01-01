@@ -15,6 +15,8 @@ export function sceneFilesToShip(scenesDir) {
   const index = read('index.json');
   const raster = read('raster.json');
   const files = new Set(stampFiles(scenesDir));
+  // «Весь світ у 2027» (`components/player/WorldScene.tsx`): сцена не країни, у переліках її немає.
+  files.add('world-2027.webp').add('world-2027-small.webp');
   for (const [key, entry] of Object.entries(index)) {
     const r = raster[key];
     if (r) {

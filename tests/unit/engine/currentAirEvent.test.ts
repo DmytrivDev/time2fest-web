@@ -54,12 +54,15 @@ describe('currentAirEvent: слоти', () => {
     expect(currentAirEvent(RIO_MIDNIGHT + 15 * MIN, data, data.chainsByEventId).handoverAt).toBe(RIO_MIDNIGHT + 15 * MIN);
   });
 
-  it('festival-over — лише після останньої півночі + 2 год (±1 с)', () => {
+  it('після свята (остання північ + 2 год) в ефірі лишається останнє місце', () => {
     const inside = currentAirEvent(RIO_MIDNIGHT + CELEBRATION_TAIL - SEC, data, data.chainsByEventId);
     expect(inside.event!.id).toBe('evt_rio_2027');
     expect(currentAirEvent(RIO_MIDNIGHT + CELEBRATION_TAIL, data, data.chainsByEventId).event!.id).toBe('evt_rio_2027');
     const air = currentAirEvent(RIO_MIDNIGHT + CELEBRATION_TAIL + SEC, data, data.chainsByEventId);
-    expect(air).toMatchObject({ view: 'festival-over', event: null, nextEvent: null, source: null, handoverAt: null });
+    expect(air.event!.id).toBe('evt_rio_2027');
+    expect(air.view).not.toBe('festival-over');
+    expect(air.nextEvent).toBeNull();
+    expect(currentAirEvent(RIO_MIDNIGHT + 48 * HOUR, data, data.chainsByEventId).event!.id).toBe('evt_rio_2027');
   });
 
   it('передача між НЕ останніми слотами — о +5 хв', () => {

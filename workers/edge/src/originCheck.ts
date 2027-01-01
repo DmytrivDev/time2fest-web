@@ -253,7 +253,7 @@ export async function runOriginCheck(env: EdgeEnv, deps: OriginCheckDeps): Promi
     }
   };
 
-  const token = env.T2F_TELEGRAM_BOT_TOKEN;
+  const token = env.T2F_ALARMS === 'off' ? undefined : env.T2F_TELEGRAM_BOT_TOKEN;
   const chatId = env.T2F_TELEGRAM_CHAT_ID;
   if (send && !(token && chatId)) log(`origin-check: ${send.kind} not sent (telegram not configured)`);
   if (!send || !token || !chatId) {

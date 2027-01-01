@@ -598,6 +598,8 @@
       "waitingNote": "The video will start on its own as soon as the stream begins",
       "countdownLabel": "Until midnight",
       "countdownLabelNext": "Until the next midnight",
+      "worldTitle": "The whole world is in {year}",
+      "worldThanks": "Thank you for celebrating with us!",
       "yearLabel": "New Year",
       "finalLead": "New Year in",
       "happyNewYear": "Happy New Year!",

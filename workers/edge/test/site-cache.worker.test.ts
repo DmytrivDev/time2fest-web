@@ -45,7 +45,7 @@ function snapshot(version: number, extra: Record<string, unknown> = {}) {
 function chains(version: number) {
   return {
     version,
-    at: '2026-12-31T00:00:00.000Z',
+    at: new Date().toISOString(),
     chains: [
       {
         eventId: 'ev-1',

@@ -115,6 +115,8 @@ function better(
 export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIndex): AirState {
   const slots = airSlots(schedule);
   let i = currentSlotIndex(now, slots);
+  // Після свята на екрані лишається остання північ («Новий рік 2027»), а не порожній плеєр.
+  if (i === -1) i = slots.length - 1;
   const pick = (k: number) => pickSlotEvent(now, slots[k]!.events, schedule.countriesByIso, streams, slots[k]!.faceId);
   const handover = (k: number): Ms => airHandover(slots[k]!.midnightMs, k + 1 < slots.length, pick(k)?.view === 'stream');
   if (i !== -1 && i + 1 < slots.length && now >= handover(i)) i++;

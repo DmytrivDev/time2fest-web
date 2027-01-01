@@ -55,6 +55,9 @@ import { useGuestStore } from '@/stores/guest';
 import { useTvPrefs } from '@/stores/tv';
 import { TvKeyHints } from './TvKeyHints';
 import { TvScene } from './TvScene';
+import { WorldScene } from '@/components/player/WorldScene';
+import { worldArrived } from '@/lib/live/worldArrived';
+import { arrivedYear } from '@time2fest/rules/time';
 import { eventKitScene, kitSceneProps } from '@/components/player/KitArt';
 import { TvSidebar, type TvPanel } from './TvSidebar';
 import { TvTimeline } from './TvTimeline';
@@ -93,6 +96,8 @@ export function PlayerFallback({
     return <FacebookConsentCard onAllow={() => setConsent({ facebookVideo: true })} className="size-full" />;
   }
   const zone = getData().zonesById.get(current.event.zoneId);
+  // Остання північ минула (власник 2027-01-01): весь світ уже в новому році.
+  if (worldArrived(minute, getData())) return <WorldScene year={arrivedYear(current.event.midnightMs, zone?.offsetMinutes ?? 0)} sizes={TV_SCENE_SIZES} />;
   return (
     <TvScene
       music
@@ -235,7 +240,7 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   // Обране людиною грає одразу; автопілот вмикає трансляцію за 30 хв до півночі місця.
   const stream = !!watching || (air?.view === 'stream' && !sceneAheadOfEvent(headPlace?.event.id, now));
   const headLabel = !stream && headPlace ? quietLabel(headPlace.event.countryIso, headPlace.event.zoneId, headPlace.event.midnightMs, now) : 'countdown';
-  const heading = !city
+  const heading = !city || (!watching && worldArrived(now, data))
     ? t('pageHeadingNone')
     : stream
       ? t('pageHeading', { place: city })

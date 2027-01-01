@@ -24,6 +24,7 @@ import type { Country, Dataset, LoadedZone, Ms, ScheduledEvent } from '@/lib/dat
 import { formatClock } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { festProgress, nowNextItems } from '@/lib/live/homeData';
+import { worldArrived } from '@/lib/live/worldArrived';
 import type { StreamRowData } from '@/lib/live/countryData';
 import { utcLabel } from '@/lib/map/model';
 import styles from '@/components/live/live.module.css';
@@ -177,7 +178,7 @@ export function CountryEvents({
           />
         ) : null}
       </div>
-      {!liveNow && !hideNowNext && nowNext.length ? (
+      {!liveNow && !hideNowNext && nowNext.length && !worldArrived(minute, data) ? (
         chatColumn ? (
           nowNextBlock('carousel')
         ) : (
