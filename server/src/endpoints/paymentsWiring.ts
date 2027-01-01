@@ -109,7 +109,7 @@ function build(deps: Deps): PaymentsBundle {
   });
   const reconcile = createReconcile({ db, creem, fast, alarm, log });
 
-  const saleEnd = Date.parse(String(deps.env.vars.T2F_PASS_SALE_END ?? '2027-01-01T14:00:00Z'));
+  const saleEnd = Date.parse(String(deps.env.vars.T2F_PASS_SALE_END ?? '2027-01-15T00:00:00Z'));
   // The env registry already refuses a malformed value at boot (z.iso.datetime); this guard keeps a bad value that
   // slipped past it (a test double, a hand-built env) from silently closing or opening the sale (security review S10).
   if (!Number.isFinite(saleEnd)) throw new Error('T2F_PASS_SALE_END is not a valid ISO instant');

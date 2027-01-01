@@ -228,7 +228,7 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'CREEM_PRODUCT_PASS_ID', schema: z.string().regex(/^prod_[A-Za-z0-9_]{1,64}$/).optional() },
       { name: 'CREEM_API_BASE', schema: z.url().optional(), isolated: true },
       // The pass sale closes at this instant (ISO-8601 with an offset).
-      { name: 'T2F_PASS_SALE_END', schema: z.iso.datetime({ offset: true }).default('2027-01-01T14:00:00Z') },
+      { name: 'T2F_PASS_SALE_END', schema: z.iso.datetime({ offset: true }).default('2027-01-15T00:00:00Z') },
     ],
   },
   {

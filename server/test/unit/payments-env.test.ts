@@ -23,7 +23,7 @@ describe('payments env', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.env.CREEM_MODE).toBeUndefined();
-    expect(r.env.T2F_PASS_SALE_END).toBe('2027-01-01T14:00:00Z');
+    expect(r.env.T2F_PASS_SALE_END).toBe('2027-01-15T00:00:00Z');
     expect(r.env.CREEM_API_KEY_TEST).toBeUndefined();
   });
 

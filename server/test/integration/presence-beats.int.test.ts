@@ -24,7 +24,8 @@ const redis = ownRedis();
 const run = randomBytes(3).toString('hex');
 const SEASON = `t14-${run}`;
 const started = new Date();
-const M = Date.parse('2026-12-31T22:00:00Z');
+// A year ahead: Redis expires the keys by the real clock, so a past moment loses them at once.
+const M = Date.parse('2027-12-31T22:00:00Z');
 const M2 = M + 3_600_000;
 const E1 = `e1-${run}`; // midnight, zone A
 const E2 = `e2-${run}`; // non-midnight slot

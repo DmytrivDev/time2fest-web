@@ -22,7 +22,8 @@ const redis = ownRedis();
 const run = randomBytes(3).toString('hex');
 const SEASON = `t14g-${run}`;
 const SEASON2 = `t14h-${run}`;
-const M = Date.parse('2026-12-31T21:00:00Z');
+// A year ahead: Centrifugo checks the token by the real clock, so a token of a past moment is refused.
+const M = Date.parse('2027-12-31T21:00:00Z');
 const ev = (n: string) => `${n}-${run}`;
 const IDS = [ev('g1'), ev('g2'), ev('g3'), ev('g4')];
 const ISO = ['AA', 'BB', 'CC', 'DD'];

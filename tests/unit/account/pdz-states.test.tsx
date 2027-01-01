@@ -59,10 +59,10 @@ beforeEach(() => {
 afterEach(() => window.history.replaceState(null, '', '/'));
 
 describe('П-ДЗ 1 · свято паса', () => {
-  it('плашка кабінету: «Пас діє на Новий рік 2026/27» з `passNight`', () => {
+  it('плашка кабінету: «Пас діє до 15 січня 2028» з `passNight`', () => {
     st.session = withPass;
     renderWithApp(<PassPlaque hasPass />);
-    expect(screen.getByText('Пас діє на Новий рік 2026/27 · графік, позначка в чаті, тихий режим')).toBeTruthy();
+    expect(screen.getByText('Пас діє до 15 січня 2028 · графік, позначка в чаті, тихий режим')).toBeTruthy();
   });
 
   it('без `passNight` — колишній рядок сезону', () => {
