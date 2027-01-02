@@ -11,7 +11,7 @@ const Prefest = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/componen
 const Festive = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/pass/PassShell') as typeof import('@/components/pass/PassShell')).PassShell;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-export function PassFrame({ page, children }: { page: 'pass' | 'streamer' | 'gift' | 'apply' | 'myGifts' | 'survey'; children: ReactNode }) {
+export function PassFrame({ page, children }: { page: 'pass' | 'streamer' | 'gift' | 'apply' | 'survey'; children: ReactNode }) {
   if (Prefest)
     return (
       <Prefest site={siteData(SITE_LOCALE)} {...PREFEST_FRAMES[page]}>
@@ -19,7 +19,7 @@ export function PassFrame({ page, children }: { page: 'pass' | 'streamer' | 'gif
       </Prefest>
     );
   return Festive ? (
-    <Festive passCurrent={page === 'pass'} sidePanel={page === 'pass'} profileStep="none" notice={page === 'apply' ? 'streamer' : page === 'myGifts' || page === 'survey' ? 'gift' : page}>
+    <Festive passCurrent={page === 'pass'} sidePanel={page === 'pass'} profileStep="none" notice={page === 'apply' ? 'streamer' : page === 'survey' ? 'gift' : page}>
       {children}
     </Festive>
   ) : null;

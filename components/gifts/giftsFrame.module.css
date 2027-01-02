@@ -1,0 +1,28 @@
+/* «Мої подарунки» в колонці поруч із чатом (рішення власника 2027-01-02): дві колонки - коли на них є місце в самій колонці,
+   а не на екрані. Правила `gifts.module.css` за шириною екрана спільні з `/pass/`, тож тут лише звуження. */
+.frame { container: gifts / inline-size; }
+
+/* Поля дає макет `(live)`; на телефоні їх у нього немає. */
+@media (min-width: 768px) {
+  .live { max-width: none; padding: 0; }
+  .live .body > :first-child { padding-top: 12px; }
+}
+
+@container gifts (max-width: 980px) {
+  .body [data-sec='hero'] { gap: 36px; }
+  .body [data-sec='hero'] h1 { font-size: 36px; line-height: 1.12; }
+  .body [data-sec='two'] { gap: 32px; }
+  .body section { padding-block: 44px; }
+}
+@container gifts (min-width: 720px) and (max-width: 980px) {
+  .body [data-sec='hero'] { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); }
+}
+@container gifts (max-width: 719.98px) {
+  .body [data-sec='hero'],
+  .body [data-sec='two'] { grid-template-columns: minmax(0, 1fr); }
+  .body [data-sec='hero'] > :last-child { max-width: 470px; width: 100%; margin-inline: auto; }
+}
+@container gifts (max-width: 480px) {
+  .body [data-sec='hero'] h1 { font-size: 32px; }
+  .body section { padding-block: 40px; }
+}

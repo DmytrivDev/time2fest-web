@@ -1,0 +1,10 @@
+/* «Показати чат» на сторінках без плеєра: рядка з назвою й таймером, де кнопка стоїть деінде, тут немає - вона закріплена в нижньому куті вмісту. */
+.show {
+  position: fixed;
+  z-index: 10;
+  bottom: var(--spacing-6);
+  right: max(var(--spacing-margin-desktop), calc((100vw - var(--spacing-content-max)) / 2 + var(--spacing-margin-desktop)));
+  border-radius: 999px;
+  background: var(--color-bg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}

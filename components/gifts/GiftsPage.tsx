@@ -7,9 +7,10 @@
  */
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Swag } from '@/components/pass/Garland';
 import o from '@/components/pass/PassOwned.module.css';
+import { PageChat } from '@/components/chat/PageChat';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
@@ -35,8 +36,11 @@ import {
 } from '@/lib/passport/memoryImage';
 import { saleOpenAt } from '@/lib/pass/sale';
 import { useNow } from '@/lib/time/TimeProvider';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { GiftsFrame, GiftsWait } from './GiftsFrame';
 import { useImage, useMemberText, useMemoryRows, useMemoryText } from './useMemory';
 import s from './gifts.module.css';
+
 
 const FILES = { story: 'time2fest-card-story.png', square: 'time2fest-card-square.png', garland: 'time2fest-poster-garlands', paper: 'time2fest-poster-paper-map', member: 'time2fest-first-season.png' } as const;
 const STYLES: readonly PosterStyle[] = ['garland', 'paper'];
@@ -81,28 +85,17 @@ function Picture({ image, w, h, alt, className }: { image: ReturnType<typeof use
   );
 }
 
-function Frame({ children }: { children: ReactNode }) {
-  return (
-    <main id="content" tabIndex={-1} className={cn(s.main, 'focus:outline-none')} data-page="S-MY-GIFTS">
-      {children}
-    </main>
-  );
-}
-
 export function GiftsPage() {
   const t = useTranslations('myGifts');
   const { session } = useSession();
   const { ready } = useMemoryRows();
-  if (!ready || !session)
-    return (
-      <Frame>
-        <h1 className="sr-only">{t('pass.open')}</h1>
-        <div className={s.wait} aria-busy="true">
-          <Skeleton variant="block" className={s.skeleton} />
-        </div>
-      </Frame>
-    );
-  return <Frame>{session.hasPass ? <Gifts /> : <NoPass signedIn={!!session.user} />}</Frame>;
+  return (
+    <>
+      {ready && session ? <GiftsFrame>{session.hasPass ? <Gifts /> : <NoPass signedIn={!!session.user} />}</GiftsFrame> : <GiftsWait title={t('pass.open')} />}
+      {/* До свята чату на сайті немає. */}
+      {IS_PRELAUNCH_BUILD ? null : <PageChat />}
+    </>
+  );
 }
 
 function NoPass({ signedIn }: { signedIn: boolean }) {
@@ -205,7 +198,7 @@ function Gifts() {
 
   return (
     <>
-      <section className={cn(s.sec, s.hero)}>
+      <section className={cn(s.sec, s.hero)} data-sec="hero">
         <div>
           <p className={s.eyebrow}>{t('eyebrow')}</p>
           <h1 className={s.h1}>{t('title')}</h1>
@@ -267,7 +260,7 @@ function Gifts() {
             {fail('pdf', 'png')}
           </section>
 
-          <section className={cn(s.sec, s.two)} aria-labelledby="gifts-card">
+          <section className={cn(s.sec, s.two)} data-sec="two" aria-labelledby="gifts-card">
             <div className={s.cards}>
               <Picture image={story} w={1080} h={1920} alt={t('card.altStory')} className={cn(s.story, format !== 'story' && s.dim)} />
               <Picture image={square} w={1080} h={1080} alt={t('card.altSquare')} className={cn(s.square, format !== 'square' && s.dim)} />

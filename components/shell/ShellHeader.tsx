@@ -42,7 +42,7 @@ export function ShellHeader({ current: currentProp, hasPass: hasPassProp, user: 
   const pathname = usePathname();
   // Сторінки поза навігацією «Головна / Країни» (`/tv-info/`, `/schedule/`, чужий графік `/s/<id>/`) — без підсвіченого пункту.
   const outside =
-    ['/tv-info', '/schedule', '/support', '/rating', '/passport', '/account'].some((p) => pathname?.startsWith(p)) || /^\/s(\/|$)/.test(pathname ?? '');
+    ['/tv-info', '/schedule', '/support', '/rating', '/passport', '/account', '/my-gifts'].some((p) => pathname?.startsWith(p)) || /^\/s(\/|$)/.test(pathname ?? '');
   const current = pathname?.startsWith('/countries') || pathname?.startsWith('/country/') ? 'countries' : outside ? undefined : currentProp;
   const overlay = useOverlay();
   const sessionUser = useHeaderUser();
