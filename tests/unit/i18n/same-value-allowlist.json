@@ -136,6 +136,7 @@
     "myGifts.pass.badge.nick": "ім'я людини в прикладі чату"
   },
   "fr": {
+    "survey.eyebrow": "the same word in both languages",
     "primitives.badge.countMax": "no translatable text: placeholders, numbers, symbols or format only",
     "primitives.badge.owner": "the owner chose the English word for every language (2026-12-30)",
     "primitives.carousel.pause": "same word in French («Pause»): cognate or established loanword, translating would be wrong",
