@@ -36,7 +36,11 @@ describe('PassJourney', () => {
     const { container } = render(<PassJourney />);
     expect(container.querySelector('[data-action="journey-pass"]')).toBeTruthy();
     expect(container.querySelector(`[data-action="${second}"]`)).toBeTruthy();
-    expect(container.querySelectorAll('li[data-first]').length).toBe(own ? 1 : 0);
+    // На гірлянді - свої штампи, з акаунтом чи без; без штампів - п'ять міст свята.
+    const flags = [...container.querySelectorAll('li[data-stop]')].map((x) => x.getAttribute('data-stop'));
+    expect(flags).toEqual(own ? ['JP', 'AE'] : ['AR', 'BR', 'CA', 'US', 'MX']);
+    expect(Boolean(screen.queryByText('empty'))).toBe(!own);
+    expect(screen.getByText('events')).toBeTruthy();
     expect(['deviceStamps', 'deviceEmpty'].filter((k) => screen.queryByText(k))).toEqual(device ? [device] : []);
   });
   it.each([

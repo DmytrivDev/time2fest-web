@@ -1,0 +1,341 @@
+/* Блок головної «Ми разом зустріли 2027 рік»: вітрина під гірляндою (варіант Б вибрав власник 2027-01-02). Ширина блока
+   залежить від чату поруч, тож переходимо на телефонний вигляд за шириною самого блока, а не екрана. */
+/* Над блоком уже є відступ першого екрана - повного відступу секції не додаємо. */
+.sec.sec.sec {
+  padding-top: 0;
+}
+.box {
+  container-type: inline-size;
+}
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 0 32px 32px;
+  border: 2px solid #fce286;
+  border-radius: 20px;
+  background: radial-gradient(60% 46% at 50% 50%, #5a3f8f 0, #2b2468 52%, #171a52 100%);
+  color: #ececef;
+  line-height: 1.4;
+  text-align: center;
+}
+.card svg {
+  flex: none;
+}
+
+/* Гірлянда: одна дуга на колонку, тож прапори висять рівно під серединами дуг. */
+.garland {
+  display: flex;
+  margin: 0 -32px 24px;
+  padding: 0;
+  list-style: none;
+}
+.stop {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 34px;
+}
+.light {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 10px 4px rgb(255 200 110 / 50%);
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+.light:nth-of-type(even) {
+  animation-delay: -1.6s;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+.ring {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin-top: 32px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #fce286,
+    0 8px 18px rgb(5 6 30 / 50%);
+}
+.ring > * {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.city {
+  display: -webkit-box;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.time {
+  margin-top: 2px;
+  font-size: 14px;
+  color: #fce286;
+}
+
+.title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.sub {
+  max-width: 600px;
+  margin: 10px auto 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fce286;
+  text-wrap: balance;
+}
+.sub[data-empty] {
+  color: #dad9ee;
+}
+
+/* Три плакати: посередині головний. */
+.stage {
+  position: relative;
+  max-width: 740px;
+  height: 272px;
+  margin: 24px auto 22px;
+}
+.stage img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  border-radius: 10px;
+  object-fit: cover;
+  outline: 2px solid rgb(252 226 134 / 55%);
+  box-shadow: 0 14px 34px rgb(5 6 30 / 60%);
+}
+.stage .left,
+.stage .right {
+  top: 32px;
+  width: 291px;
+  height: 206px;
+}
+.stage .left {
+  left: 0;
+  transform: rotate(-7deg);
+}
+.stage .right {
+  right: 0;
+  transform: rotate(7deg);
+}
+.stage .main {
+  top: 0;
+  left: 50%;
+  width: 384px;
+  height: 272px;
+  outline: 3px solid #fce286;
+  transform: translateX(-50%);
+}
+
+.ask {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.perks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 16px -12px 0;
+  padding: 0;
+  list-style: none;
+}
+.perks li {
+  padding: 2px 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.perks li + li {
+  border-left: 1px solid rgb(252 226 134 / 40%);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 640px;
+  margin: 24px auto 0;
+}
+.button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1.5px solid currentcolor;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: inherit;
+  text-decoration: none;
+  text-wrap: balance;
+}
+.button:hover {
+  background: rgb(255 255 255 / 10%);
+}
+.button[data-main] {
+  border-color: transparent;
+  background: var(--color-primary-fill);
+  color: var(--color-on-primary);
+}
+.button[data-main]:hover {
+  background: var(--color-primary-fill-hover);
+}
+
+/* Гість без штампів: де вони можуть бути. */
+.where {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 680px;
+  margin: 28px auto 0;
+  text-align: left;
+}
+.where > div {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgb(18 20 70 / 60%);
+}
+.where p {
+  margin: 0;
+  font-size: 15px;
+  text-wrap: balance;
+}
+.where b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+}
+.device {
+  max-width: 620px;
+  margin: 16px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #dad9ee;
+  text-wrap: balance;
+}
+
+@container (max-width: 779.98px) {
+  .card {
+    padding: 0 16px 24px;
+  }
+  .garland {
+    margin: 0 -16px 20px;
+  }
+  .stop[data-wide] {
+    display: none;
+  }
+  .ring {
+    width: 46px;
+    height: 46px;
+  }
+  .city,
+  .time {
+    font-size: 13px;
+  }
+  .light:nth-of-type(even) {
+    display: none;
+  }
+  .title {
+    font-size: 27px;
+  }
+  .sub {
+    font-size: 16px;
+  }
+  .stage {
+    height: 190px;
+    margin: 24px 0;
+  }
+  .stage .main {
+    top: 6px;
+    width: 252px;
+    height: 178px;
+  }
+  .stage .left,
+  .stage .right {
+    top: 35px;
+    width: 170px;
+    height: 120px;
+  }
+  .stage .left {
+    left: calc(50% - 195px);
+  }
+  .stage .right {
+    right: calc(50% - 195px);
+  }
+  .ask {
+    font-size: 18px;
+  }
+  .perks {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 0;
+    margin-inline: 0;
+  }
+  .perks li {
+    font-size: 14px;
+  }
+  .perks li:nth-child(odd) {
+    border-left: 0;
+  }
+  .perks li:last-child {
+    grid-column: 1 / -1;
+  }
+  .actions,
+  .where {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .actions {
+    margin-top: 22px;
+  }
+  .where {
+    margin-top: 20px;
+  }
+  .where > div {
+    padding: 12px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    animation: none;
+  }
+}
+[data-reduce-motion='true'] .light {
+  animation: none;
+}

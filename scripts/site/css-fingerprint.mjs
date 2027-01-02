@@ -267,6 +267,8 @@ const OWNER_2812 = [
   /^@media \(min-width:1280px\) section:has\(>\.Lj096q_scene\) \[data-scene-place\]\{max-width:calc\(100% - 19\.5rem\)\}$/,
   // The four game cards of the home page (`HomeGames.module.css`) gave way to the playable demos (`GamesDemo.module.css`).
   /^(?:@media [^{]*\) )?\.dbZlnG_[^{]*\{/,
+  // 2027-01-02: the pass block of the home page (`PassJourney.module.css`) gave way to the showcase (`PassShowcase.module.css`).
+  /^(?:@media [^{]*\) )?\._3_G-wW_[^{]*\{/,
   // 2026-12-30: fields are at least 16 px on touch screens, so an iPhone does not zoom the page (`app/globals.css`).
   /^@media \(hover:none\) and \(pointer:coarse\) input:not\([^{]*\),\s*textarea,\s*select\{font-size:max\(12pt,\s*1rem\)!important\}$/,
 ];
