@@ -1,24 +1,29 @@
 'use client';
 
 /**
- * Людина рахується в онлайні на будь-якій сторінці (власник 2027-01-02), не лише там, де число показують. Тримає ту саму
- * спільну підписку, що й головна. Починає за 4 с, щоб не заважати завантаженню сторінки. Нічого не малює й не зберігає.
+ * Людина рахується в онлайні на будь-якій сторінці (власник 2027-01-02), не лише там, де число показують. Починає за 4 с і
+ * вантажиться окремим шматком: не заважає завантаженню сторінки й не міняє порядок стилів спільного макета. Нічого не зберігає.
  */
-import { useEffect, useState } from 'react';
-import { useViewers } from '@/lib/api/hooks/live';
+import { useEffect, useState, type ComponentType } from 'react';
 
 const START_AFTER_MS = 4_000;
 
-function Counted() {
-  useViewers();
-  return null;
-}
-
 export function VisitCount() {
-  const [on, setOn] = useState(false);
+  const [Now, setNow] = useState<ComponentType | null>(null);
   useEffect(() => {
-    const id = window.setTimeout(() => setOn(true), START_AFTER_MS);
-    return () => window.clearTimeout(id);
+    let gone = false;
+    const id = window.setTimeout(() => {
+      void import('./VisitCountNow').then(
+        (m) => {
+          if (!gone) setNow(() => m.default);
+        },
+        () => undefined,
+      );
+    }, START_AFTER_MS);
+    return () => {
+      gone = true;
+      window.clearTimeout(id);
+    };
   }, []);
-  return on ? <Counted /> : null;
+  return Now ? <Now /> : null;
 }
