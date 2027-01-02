@@ -4,16 +4,15 @@
  * - `POST /api/survey {from, anonymous, locale, answers}` → `{saved: true}`. An account that did not tick «анонімно» keeps one row,
  *   sending again replaces it. Anybody else leaves a row that names nobody: the pass and the band of stamps, and nothing more; an
  *   account that answered by name before loses that row.
- * For an account both come from its own data, for the rest from the letter's link (`from`). After 10 January → `conflict` `closed`.
+ * For an account both come from its own data, for the rest from the letter's link (`from`). No closing date (owner, 2027-01-02).
  * Rate row `survey` per client.
  */
-import { SURVEY_CLOSES_AT, SURVEY_OPEN_PATH, SURVEY_PATH, surveyBandOf, surveyGroupFrom, type SurveyAnswers, type SurveyFrom, type SurveyGroup } from '@time2fest/contracts';
+import { SURVEY_OPEN_PATH, SURVEY_PATH, surveyBandOf, surveyGroupFrom, type SurveyAnswers, type SurveyFrom, type SurveyGroup } from '@time2fest/contracts';
 import { surveyOpenBody, surveySendBody, type SurveyOpenBody, type SurveySendBody } from '@time2fest/contracts/schemas';
 import { rightsDbOf } from '../auth/pool';
 import { surveyGroupOf } from '../domain/survey/audience';
 import { hasAnswered, personOf, saveAnonymous, saveAnswers } from '../survey/store';
 import type { RightsDb } from '../rights/ports';
-import { failure } from './pipeline';
 import type { Ctx, Outcome, RouteRow } from './types';
 
 interface Who {
@@ -24,7 +23,6 @@ interface Who {
 }
 
 async function withWho(ctx: Ctx, from: SurveyFrom, run: (db: RightsDb, who: Who) => Promise<Outcome>): Promise<Outcome> {
-  if (ctx.clock.now() >= SURVEY_CLOSES_AT) return failure('conflict', { reason: 'closed' });
   const db = await rightsDbOf(ctx.deps);
   const p = ctx.subject !== undefined && ctx.subjectKind === 'account' ? await personOf(db, ctx.subject) : null;
   return run(db, p ? { id: p.id, group: surveyGroupOf(p), from: { pass: p.bought, stamps: surveyBandOf(p.stamps) } } : { id: null, group: surveyGroupFrom(from), from });

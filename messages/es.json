@@ -4203,7 +4203,7 @@
   },
   "survey": {
     "metaTitle": "Encuesta - Time2Fest",
-    "eyebrow": "Hasta el 10 de enero · 2 minutos",
+    "eyebrow": "2 minutos",
     "title": "Ayúdanos a mejorar Time2Fest",
     "lead": {
       "quiet": "Parece que nuestra celebración no te enganchó por mucho tiempo. Cuéntanos por qué, para que la próxima vez sea mejor.",
@@ -4266,10 +4266,6 @@
     "loading": "Abriendo las preguntas…",
     "retry": "Intentar de nuevo",
     "home": "Ir a la página principal",
-    "closed": {
-      "title": "La encuesta ha terminado",
-      "text": "Recogimos respuestas hasta el 10 de enero. Si quieres añadir algo, escríbenos: support@time2fest.com."
-    },
     "failed": {
       "title": "No pudimos abrir la encuesta",
       "text": "Comprueba la conexión e inténtalo de nuevo."

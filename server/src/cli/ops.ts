@@ -71,7 +71,7 @@ export const OPS_USAGE =
   'streamers:invites import --file <csv|json|-> [--apply] [--origin <https url>] | streamers:invites log | ' +
   'streamers:applications approve|reject|reopen|resend|delete --id <32 hex> | ' +
   'streamers:hide|streamers:unhide|streamers:clear-avatar|streamers:revoke --nick <nick> | ' +
-  'letters:send --letter quiet|pass|active|gift [--apply] [--limit <n>] [--exclude <id,id>] | letters:sample --letter <l> | letters:stop --email <address>';
+  'letters:send --letter quiet|pass|gifted|active|gift [--apply] [--limit <n>] [--exclude <id,id>] | letters:sample --letter <l> | letters:stop --email <address>';
 
 export const RESTORE_RECORD_ACTION = 'ops.restore-record';
 export const SPEND_RECORD_ACTION = 'ops.spend-record';
@@ -237,7 +237,7 @@ export function parseOpsArgs(argv: readonly string[]): Parsed {
       const f = flagsOf(rest, send ? ['letter', 'limit', 'exclude'] : ['letter'], send ? ['apply'] : []);
       if (typeof f === 'string') return bad(f);
       const letter = LETTERS.find((l) => l === f.get('letter'));
-      if (!letter) return bad('--letter must be quiet, pass, active or gift');
+      if (!letter) return bad('--letter must be quiet, pass, gifted, active or gift');
       if (!send) return { ok: true, command: { cmd: 'letters:sample', letter } };
       const limit = f.has('limit') ? nonNegInt(f.get('limit')) : LETTERS_MAX;
       if (limit === null || limit < 1 || limit > LETTERS_MAX) return bad(`--limit must be 1 … ${LETTERS_MAX}`);

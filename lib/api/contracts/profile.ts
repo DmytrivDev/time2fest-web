@@ -104,7 +104,7 @@ export interface ProfileService {
   sharedSchedule?(id: string): Promise<ApiResult<SharedSchedule>>;
   /**
    * Опитування після свята (рішення власника 2027-01-01). `POST /api/survey/open {from}`: які запитання показати й чи людина в акаунті;
-   * `from` - пас і штампи з посилання листа, для акаунта сервер бере свої. Після 10 січня - `conflict` `closed`.
+   * `from` - пас і штампи з посилання листа, для акаунта сервер бере свої.
    */
   openSurvey?(from: SurveyFrom): Promise<ApiResult<SurveyView>>;
   /** `POST /api/survey {from, anonymous, locale, answers}`; відповідь з іменем замінює попередню, без входу вона завжди анонімна. */

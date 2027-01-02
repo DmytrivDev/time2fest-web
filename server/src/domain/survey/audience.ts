@@ -6,6 +6,8 @@ export interface SurveyPerson {
   stamps: number;
   /** Bought a pass that is still theirs; a gifted or streamer pass does not count. */
   bought: boolean;
+  /** Has a gifted pass (a streamer's one too) that is still theirs. */
+  gifted?: boolean;
   /** Any pass ever, a gifted or refunded one too. */
   anyPass: boolean;
 }
@@ -15,12 +17,13 @@ export function surveyGroupOf(p: SurveyPerson): SurveyGroup {
   return !p.anyPass && p.stamps <= 1 ? 'quiet' : 'active';
 }
 
-/** `gift` - the letter about the card and the pass; the others ask for the survey. */
-export const LETTERS = ['quiet', 'pass', 'active', 'gift'] as const;
+/** `gift` - the letter about the card and the pass; the others ask for the survey. `gifted` - the letter `pass` for those who were given the pass. */
+export const LETTERS = ['quiet', 'pass', 'gifted', 'active', 'gift'] as const;
 export type Letter = (typeof LETTERS)[number];
 
 export function getsLetter(letter: Letter, p: SurveyPerson): boolean {
   if (letter === 'pass') return p.bought && p.stamps >= 2;
+  if (letter === 'gifted') return p.gifted === true && !p.bought && p.stamps >= 2;
   if (letter === 'quiet') return !p.anyPass && p.stamps <= 1;
   return !p.anyPass && p.stamps >= 2;
 }

@@ -9957,9 +9957,6 @@
     "packages/contracts/src/survey.ts#SURVEY_BANDS": {
       "text": "readonly [\"0\", \"1\", \"2\", \"6\", \"16\"]"
     },
-    "packages/contracts/src/survey.ts#SURVEY_CLOSES_AT": {
-      "text": "number"
-    },
     "packages/contracts/src/survey.ts#SURVEY_GROUPS": {
       "text": "readonly [\"pass\", \"quiet\", \"active\"]"
     },
@@ -10413,6 +10410,12 @@
         "packages/contracts/src/survey.schemas.ts#surveyOpenBody: text changed (\"ZodObject<{ token: ZodString; }, $strict>\" -> \"ZodObject<{ from: ZodObject<{ pass: ZodBoolean; stamps: ZodNullable<ZodEnum<{ 0: \\\"0\\\"; 16: \\\"16\\\"; 1: \\\"1\\\"; 2: \\\"2\\\"; 6: \\\"6\\\"; }>>; }, $strict>; }, $strict>\")",
         "packages/contracts/src/survey.schemas.ts#surveySendBody: text changed (\"ZodObject<{ answers: ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \\\"chat\\\"; features: \\\"features\\\"; games: \\\"games\\\"; hints: \\\"hints\\\"; nothing: \\\"nothing\\\"; streams: \\\"streams\\\"; video: \\\"video\\\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \\\"chat\\\"; ease: \\\"ease\\\"; mood: \\\"mood\\\"; stable: \\\"stable\\\"; streams: \\\"streams\\\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \\\"boring\\\"; broken: \\\"broken\\\"; stream: \\\"stream\\\"; time: \\\"time\\\"; unclear: \\\"unclear\\\"; }>>; wish: ZodString; }, $strict>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; token: ZodString; }, $strict>\" -> \"ZodObject<{ anonymous: ZodBoolean; answers: ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \\\"chat\\\"; features: \\\"features\\\"; games: \\\"games\\\"; hints: \\\"hints\\\"; nothing: \\\"nothing\\\"; streams: \\\"streams\\\"; video: \\\"video\\\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \\\"chat\\\"; ease: \\\"ease\\\"; mood: \\\"mood\\\"; stable: \\\"stable\\\"; streams: \\\"streams\\\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \\\"boring\\\"; broken: \\\"broken\\\"; stream: \\\"stream\\\"; time: \\\"time\\\"; unclear: \\\"unclear\\\"; }>>; wish: ZodString; }, $strict>; from: ZodObject<{ pass: ZodBoolean; stamps: ZodNullable<ZodEnum<{ 0: \\\"0\\\"; 16: \\\"16\\\"; 1: \\\"1\\\"; 2: \\\"2\\\"; 6: \\\"6\\\"; }>>; }, $strict>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; }, $strict>\")",
         "packages/contracts/src/survey.ts#isSurveyToken: declaration removed"
+      ]
+    },
+    {
+      "recordedAt": "2027-01-02T15:19:33.930Z",
+      "changes": [
+        "packages/contracts/src/survey.ts#SURVEY_CLOSES_AT: declaration removed"
       ]
     }
   ]

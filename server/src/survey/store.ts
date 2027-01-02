@@ -20,7 +20,7 @@ export interface PersonRow extends SurveyPerson {
   events: string[];
 }
 
-type RawPerson = { id: string; email: string; nick: string | null; country: string | null; order_locale: string | null; events: string[] | null; bought: boolean; any_pass: boolean };
+type RawPerson = { id: string; email: string; nick: string | null; country: string | null; order_locale: string | null; events: string[] | null; bought: boolean; gifted: boolean; any_pass: boolean };
 
 /** Accounts only: a guest has no address and no link. A pass bought for the same address before signing in counts as theirs. */
 const PEOPLE_SQL = `
@@ -28,6 +28,7 @@ const PEOPLE_SQL = `
     (SELECT o.locale FROM orders o WHERE o.account_id = u.id AND o.paid_at IS NOT NULL ORDER BY o.paid_at DESC LIMIT 1) AS order_locale,
     (SELECT array_agg(s.event_id ORDER BY s.granted_at, s.event_id) FROM stamps s WHERE s.subject_id = u.id::text) AS events,
     EXISTS (SELECT 1 FROM passes x WHERE x.attached_user_id = u.id AND x.source = 'purchase' AND x.revoked_at IS NULL) AS bought,
+    EXISTS (SELECT 1 FROM passes x WHERE x.attached_user_id = u.id AND x.source = 'gift' AND x.revoked_at IS NULL) AS gifted,
     EXISTS (SELECT 1 FROM passes x WHERE x.attached_user_id = u.id OR lower(x.payment_email) = lower(u.email)) AS any_pass
   FROM users u LEFT JOIN profiles p ON p.subject_id = u.id::text
   WHERE COALESCE(u.is_anonymous, false) = false`;
@@ -41,6 +42,7 @@ const person = (r: RawPerson): PersonRow => ({
   events: r.events ?? [],
   stamps: r.events?.length ?? 0,
   bought: r.bought,
+  gifted: r.gifted,
   anyPass: r.any_pass,
 });
 

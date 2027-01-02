@@ -29,12 +29,11 @@ import s from './survey.module.css';
 const SCALE = [1, 2, 3, 4, 5] as const;
 const EMPTY: SurveyAnswers = { ratings: {}, missing: [], missingOther: '', reasons: [], passWorth: null, wish: '' };
 
-type State = 'loading' | 'closed' | 'failed' | 'sent' | SurveyView;
+type State = 'loading' | 'failed' | 'sent' | SurveyView;
 
 async function load(): Promise<State> {
   const r = await openSurvey(surveyFrom());
-  if (r.ok) return r.value;
-  return r.error.code === 'conflict' ? 'closed' : 'failed';
+  return r.ok ? r.value : 'failed';
 }
 
 const toggled = <T,>(list: readonly T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -105,7 +104,6 @@ export function SurveyPage() {
     const r = await sendSurvey(surveyFrom(), anonymous, locale, a);
     setBusy(false);
     if (r.ok) setState('sent');
-    else if (r.error.code === 'conflict') setState('closed');
     else setProblem(r.error.code === 'rate_limited' ? 'limited' : 'failed');
   }
 

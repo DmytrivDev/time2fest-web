@@ -2,12 +2,12 @@
  * The survey after the celebration (owner decision 2027-01-01) through the real pipeline and this slot's Postgres. Signed in: one answer
  * per account, sending again replaces it, and the owner's table shows it with the account. Anonymous (no sign-in, or the tick): a row
  * with the pass and the band of stamps and nothing that names the person; an earlier answer by name goes. Letters never repeat, skip
- * the excluded and those who said «стоп»; erasing the account erases its answer; after 10 January the survey is closed.
+ * the excluded and those who said «стоп»; erasing the account erases its answer.
  */
 import { randomBytes, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SURVEY_CLOSES_AT, type SurveyAnswers, type SurveyFrom } from '@time2fest/contracts';
+import { type SurveyAnswers, type SurveyFrom } from '@time2fest/contracts';
 import { surveyEndpoints } from '../../src/admin/surveyEndpoints';
 import { rightsDbOf } from '../../src/auth/pool';
 import type { MailMessage, MailService } from '../../src/mail/ports';
@@ -145,18 +145,11 @@ describe('survey', () => {
     expect(shown[0]!.answers).not.toHaveProperty('band');
   });
 
-  it('refuses an unknown band, an empty answer, a wrong rating and a late one', async () => {
+  it('refuses an unknown band, an empty answer and a wrong rating', async () => {
     jar = undefined;
     expect((await open({ pass: true, stamps: '40' })).error?.code).toBe('validation');
     expect((await send({ ratings: {}, missing: [], missingOther: ' ', reasons: [], passWorth: null, wish: '' })).error?.code).toBe('validation');
     expect((await send({ ...full, ratings: { ease: 6 } })).error?.code).toBe('validation');
-    const clock = h.deps.clock;
-    h.deps.clock = { ...clock, now: () => SURVEY_CLOSES_AT };
-    try {
-      expect((await open()).error).toEqual({ code: 'conflict', reason: 'closed' });
-    } finally {
-      h.deps.clock = clock;
-    }
   });
 
   it('letters: counted first, sent once, never to the excluded, the owner or who said stop', async () => {

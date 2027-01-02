@@ -43,7 +43,8 @@ export interface LettersResult {
 export function createLetters(deps: LettersDeps) {
   const compose = (letter: Letter, p: PersonRow, locale: ConsentMailLocale, id: string, to: string, cityOf: Awaited<ReturnType<LettersDeps['cityOf']>>): MailMessage => {
     const common = { id, from: deps.from, to, locale, name: p.nick, siteUrl: deps.siteUrl };
-    if (letter !== 'gift') return surveyMail({ ...common, group: letter, pass: p.bought, stamps: p.stamps });
+    // The link tells the survey whether the pass was bought; a sample of `pass` goes to the owner, whose pass is a gift.
+    if (letter !== 'gift') return surveyMail({ ...common, group: letter === 'gifted' ? 'pass' : letter, pass: letter === 'pass', stamps: p.stamps });
     return newYearMemoryMail({ ...common, cities: p.events.flatMap((e) => cityOf(e, locale) ?? []) });
   };
 

@@ -23,7 +23,7 @@ export function plainLetter(to: { id: string; from: string; to: string }, locale
     subject,
     text: parts.map((p) => (typeof p === 'string' ? p : `${p.label}${colon} ${p.url}`)).join('\n\n'),
     html: `<!DOCTYPE html><html lang="${locale}"><head><meta charset="utf-8"></head><body>${parts
-      .map((p) => `<p>${typeof p === 'string' ? esc(p).replace('\n', '<br>') : `${esc(p.label)}${colon} <a href="${esc(p.url)}">${esc(p.url)}</a>`}</p>`)
+      .map((p) => `<p>${typeof p === 'string' ? esc(p).replaceAll('\n', '<br>') : `${esc(p.label)}${colon} <a href="${esc(p.url)}">${esc(p.url)}</a>`}</p>`)
       .join('')}</body></html>`,
     class: 'other',
     headers: {

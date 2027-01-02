@@ -4200,7 +4200,7 @@
   },
   "survey": {
     "metaTitle": "Survey - Time2Fest",
-    "eyebrow": "Until 10 January · 2 minutes",
+    "eyebrow": "2 minutes",
     "title": "Help us make Time2Fest better",
     "lead": {
       "quiet": "It looks like our celebration did not keep you for long. Tell us why, so next time is better.",
@@ -4263,10 +4263,6 @@
     "loading": "Opening the questions…",
     "retry": "Try again",
     "home": "Go to the home page",
-    "closed": {
-      "title": "The survey is closed",
-      "text": "We collected answers until 10 January. If you would like to add something, write to us: support@time2fest.com."
-    },
     "failed": {
       "title": "We couldn’t open the survey",
       "text": "Check your connection and try again."

@@ -7,8 +7,6 @@
 export const SURVEY_ID = 'nye-2027';
 export const SURVEY_PATH = '/api/survey';
 export const SURVEY_OPEN_PATH = '/api/survey/open';
-/** «До 10 січня» everywhere: the end of 10 January at UTC-12. */
-export const SURVEY_CLOSES_AT = Date.UTC(2027, 0, 11, 12);
 
 export const SURVEY_RATINGS = ['ease', 'mood', 'streams', 'chat', 'stable'] as const;
 export const SURVEY_MISSING = ['streams', 'chat', 'video', 'features', 'hints', 'games', 'nothing'] as const;

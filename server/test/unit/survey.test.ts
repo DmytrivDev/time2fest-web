@@ -24,6 +24,8 @@ describe('survey', () => {
     expect(surveyGroupOf({ bought: false, anyPass: true, stamps: 0 })).toBe('active');
     expect(getsLetter('pass', { bought: true, anyPass: true, stamps: 1 })).toBe(false);
     expect(getsLetter('quiet', { bought: false, anyPass: true, stamps: 0 })).toBe(false);
+    const given = { bought: false, gifted: true, anyPass: true };
+    expect([getsLetter('gifted', { ...given, stamps: 2 }), getsLetter('gifted', { ...given, stamps: 1 }), getsLetter('gifted', { ...given, bought: true, stamps: 2 }), getsLetter('gifted', { bought: false, anyPass: true, stamps: 2 })]).toEqual([true, false, false, false]);
     expect([letterLocale('fr', 'UA'), letterLocale(null, 'UA'), letterLocale(null, 'MX'), letterLocale(null, 'IN'), letterLocale(null, null)]).toEqual(['fr', 'uk', 'es', 'en', 'en']);
   });
 
@@ -31,10 +33,21 @@ describe('survey', () => {
     for (const group of ['quiet', 'pass', 'active'] as const) {
       const m = surveyMail({ id: 'i', from: 'f@example.test', to: 'a@example.test', locale, name: '<b>A</b>', group, pass: group === 'pass', stamps: 5, siteUrl: 'https://time2fest.com' });
       expect(m.text).toContain(`https://time2fest.com${locale === 'en' ? '' : `/${locale}`}/survey/#${group === 'pass' ? 'pass' : 'free'}-2`);
-      expect(m.html.match(/<a /g)).toHaveLength(1);
+      expect(m.html.match(/<a /g)).toHaveLength(group === 'pass' ? 2 : 1);
+      expect(m.text.includes('/my-gifts/')).toBe(group === 'pass');
+      // «Без дати» (owner, 2027-01-02): a date stands only in the offer of the pass.
+      expect(m.text).not.toMatch(/січня|January|enero|janvier/);
       expect(m.html).not.toMatch(/<b>|<img|—/);
       expect(m.headers['List-Unsubscribe']).toContain('mailto:');
     }
+  });
+
+  it('a given pass: the gifts, but no thanks for buying and no question about its price', () => {
+    const of = (pass: boolean) => surveyMail({ id: 'i', from: 'f@example.test', to: 'a@example.test', locale: 'en', group: 'pass', pass, stamps: 9, siteUrl: 'https://time2fest.com' }).text;
+    expect(of(true)).toContain('special thank you');
+    expect(of(false)).not.toContain('special thank you');
+    expect(of(false)).toContain('https://time2fest.com/my-gifts/');
+    expect(of(false)).toContain('/survey/#free-6');
   });
 
   it('totals and the file for a spreadsheet', () => {
