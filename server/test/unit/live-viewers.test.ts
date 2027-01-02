@@ -75,6 +75,17 @@ describe('viewer token (S12-01)', () => {
     expect(a.exp - a.iat).toBe(VIEWER_TOKEN_TTL_SECONDS);
     expect(VIEWER_TOKEN_TTL_SECONDS).toBeLessThanOrEqual(600);
   });
+  it('the project account is never counted (owner 2027-01-02)', async () => {
+    const calls: { info: unknown }[] = [];
+    const signer = { signSubscription: async (c: { info: unknown }) => (calls.push(c), 'jwt') } as never;
+    const deps = { signer, channel: 'live:viewers', clock: { now: () => Date.parse(AT) }, ownerId: 'owner-1' };
+    await issueViewerToken(deps, 'PL', 'owner-1');
+    await issueViewerToken(deps, 'PL', 'someone-else');
+    await issueViewerToken(deps, 'PL');
+    const people = (i: number[]) => aggregateViewers(i.map((x) => ({ chanInfo: calls[x]!.info })), on, catalog, AT, LIVE_DEFAULTS).people;
+    expect(people([0])).toBe(0);
+    expect(people([0, 1, 2])).toBe(2);
+  });
   it('SPEC-16 P16b: `sub` is the connection subject (Centrifugo refuses a mismatch with 3500); none or malformed → anonymous', async () => {
     expect((await issue('PL', '8e8a6623-e9ba-4bef-a471-20c61deee215')).sub).toBe('8e8a6623-e9ba-4bef-a471-20c61deee215');
     expect((await issue('PL')).sub).toBeUndefined();

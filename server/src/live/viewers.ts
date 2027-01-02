@@ -162,6 +162,8 @@ export interface ViewerTokenDeps {
   /** The channel name of `live:viewers`. */
   channel: string;
   clock: Clock;
+  /** The project's own account (`T2F_OWNER_USER_ID`): its token carries no `p: 1`, so the owner is never counted. */
+  ownerId?: string;
   /** The per-token nonce; `randomUUID` unless a test injects one. */
   nonce?: () => string;
 }
@@ -173,9 +175,10 @@ export async function issueViewerToken(deps: ViewerTokenDeps, country: string, s
   const exp = iat + VIEWER_TOKEN_TTL_SECONDS;
   const c = viewerCountry(country);
   const n = (deps.nonce ?? randomUUID)();
+  const own = subject !== undefined && subject === deps.ownerId;
   const token = await deps.signer.signSubscription({
     channel: deps.channel,
-    info: c === null ? { p: 1, n } : { p: 1, n, c },
+    info: own ? { p: 0 } : c === null ? { p: 1, n } : { p: 1, n, c },
     iat,
     exp,
     // The connection's user (same cookies as `GET /api/realtime/token`); a malformed id is never signed.

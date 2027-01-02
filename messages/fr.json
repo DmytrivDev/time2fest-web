@@ -531,6 +531,7 @@
   },
   "player": {
     "peopleNow": "En ce moment sur Time2Fest : {count, plural, one {# personne} other {# personnes}}",
+    "ownerOnline": "Sur le site en ce moment, à part toi : {count}",
     "peopleNowShort": "Sur Time2Fest : {count, plural, one {# personne} other {# personnes}}",
     "barLabel": "Diffusion en cours",
     "untilMidnight": "avant minuit {time}",

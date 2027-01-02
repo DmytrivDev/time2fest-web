@@ -144,6 +144,16 @@ export function useViewers(): readonly ViewerCountry[] {
 }
 
 /**
+ * Число для плашки власника на головній (2027-01-02): те саме число, але й нуль теж; сам власник у нього не входить
+ * (сервер не рахує його акаунт). Не власник, даних ще немає чи вимикач вимкнено - `undefined`.
+ */
+export function useOwnerOnline(): number | undefined {
+  const owner = useIsOwner();
+  const people = useResource(viewerSummary).data?.people;
+  return owner ? people : undefined;
+}
+
+/**
  * Скільки людей зараз на сайті (рядок «Зараз на Time2Fest {count} людей», AC-64): число агрегату, коли воно > 0 і
  * вимикач `viewersCount` увімкнено, і лише для акаунта проєкту (рішення власника 2026-12-30); інакше — `undefined` (рядка немає). До знімка `site` — вимикачі знімка збірки.
  */

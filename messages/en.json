@@ -531,6 +531,7 @@
   },
   "player": {
     "peopleNow": "Right now on Time2Fest: {count, plural, one {# person} other {# people}}",
+    "ownerOnline": "On the site now, besides you: {count}",
     "peopleNowShort": "On Time2Fest: {count, plural, one {# person} other {# people}}",
     "barLabel": "Current stream",
     "untilMidnight": "until midnight {time}",

@@ -531,6 +531,7 @@
   },
   "player": {
     "peopleNow": "Зараз на Time2Fest {count, plural, one {# людина} few {# людини} many {# людей} other {# людини}}",
+    "ownerOnline": "Зараз на сайті, крім тебе: {count}",
     "peopleNowShort": "На Time2Fest {count, plural, one {# людина} few {# людини} many {# людей} other {# людини}}",
     "barLabel": "Поточна трансляція",
     "untilMidnight": "до півночі {time}",

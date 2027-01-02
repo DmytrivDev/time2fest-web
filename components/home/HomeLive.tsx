@@ -80,6 +80,7 @@ import { FESTIVE_HERO_ON, homeAirStarted, useHeroAtMount } from '@/lib/live/fest
 import { inCountryOf, type SiteData } from '@/lib/prelaunch/site';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
+import { OwnerOnline } from './OwnerOnline';
 import { FestiveHeroLazy, FestiveSectionsLazy } from './FestiveHomeLazy';
 
 const CHAT_ROOMS = ['world'] as const;
@@ -321,6 +322,7 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
       {world ? (
         <>
           <PlayerSlot id="main" fallback={<WorldScene year={NEW_YEAR} sizes="(max-width: 1199px) 100vw, 70vw" />} />
+          <OwnerOnline />
           {chat.showButton ? <div className="flex justify-end pt-4">{chat.showButton}</div> : null}
         </>
       ) : (
@@ -369,7 +371,7 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
           <div className={cn("px-4", home.phoneInflow)}>{inflow}</div>
           <div className={home.events}>
             {/* Чесне число (2026-11-12): без даних присутності (робоча збірка) рядка немає. */}
-            {people ? (
+            {people && !world ? (
               <p className={home.watchers}>
                 <Icon name="globe" size={14} strokeWidth={2} />
                 {tPlayer('peopleNowShort', { count: people })}

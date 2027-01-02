@@ -6,6 +6,7 @@ import { getLocale, getMessages } from 'next-intl/server';
 import { ReducedMotionScript } from '@/lib/a11y/ReducedMotionHeadScript';
 import { ReducedMotionSync } from '@/lib/a11y/ReducedMotionSync';
 import { ApiGuard } from '@/lib/api/ApiGuard';
+import { VisitCount } from '@/components/site/VisitCount';
 import { StreamerBeat } from '@/components/streamers/StreamerBeat';
 import { MarketingTags } from '@/components/site/MarketingTags';
 import { FunnelCounter } from '@/components/prelaunch/FunnelCounter';
@@ -104,6 +105,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {children}
               {/* SPEC-27: стрімер «на сайті», поки відкрита будь-яка сторінка; решті людей - нічого. */}
               <StreamerBeat />
+              {/* Онлайн для власника: людей рахуємо на кожній сторінці, не лише на головній (2027-01-02). */}
+              {IS_DEMO_BUILD ? null : <VisitCount />}
             </ApiGuard>
           )}
           {/* Plerdy, Meta Pixel, згода для тегу Google — лише збірка для домену, лише зі згодою (SPEC-22b M2). */}

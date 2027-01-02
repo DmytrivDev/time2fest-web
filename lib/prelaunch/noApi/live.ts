@@ -43,3 +43,7 @@ export function useViewers(): readonly never[] {
 export function usePeopleNow(): number | undefined {
   return undefined;
 }
+
+export function useOwnerOnline(): number | undefined {
+  return undefined;
+}
