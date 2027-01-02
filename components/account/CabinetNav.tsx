@@ -80,7 +80,7 @@ export function CabinetNav({ active, hasPass, onPick }: { active: SectionId; has
           <li>
             <NextLink href={path('gifts')} className={cn('t2f-focus t2f-transition', s.navItem)} data-action="nav-gifts">
               <span aria-hidden="true" className={s.navTile}>
-                <Icon name="ticket" size={18} />
+                <Icon name="gift" size={18} />
               </span>
               <span className={s.navText}>{t('gifts')}</span>
               <Icon name="chevron-right" size={16} className={s.chev} />

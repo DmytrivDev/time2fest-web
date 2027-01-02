@@ -101,6 +101,7 @@ export type IconName =
   | 'lock-tall'
   | 'minus-short'
   | 'envelope'
+  | 'gift'
   | 'rubber-stamp'
   // Іконки традицій наборів країн (конвеєр «Країни», 2026-11-19).
   | 'tradition-bell'
@@ -590,6 +591,13 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   'minus-short': <path d="M6 12h12" />,
+  gift: (
+    <>
+      <rect x="3.5" y="8" width="17" height="4" rx="1" />
+      <path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12M12 8v12.5" />
+      <path d="M12 8C10.5 4 6.5 3 6.5 5.7 6.5 7.3 8.5 8 12 8zM12 8c1.5-4 5.5-5 5.5-2.3C17.5 7.3 15.5 8 12 8z" />
+    </>
+  ),
   envelope: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />

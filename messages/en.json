@@ -198,7 +198,8 @@
       "receipt": "Receipt",
       "what": "What the Pass gives you",
       "more": "Learn more",
-      "get": "Get it — $7"
+      "get": "Get it — $7",
+      "gifts": "My gifts"
     },
     "login": {
       "title": "How you sign in",
@@ -1907,7 +1908,16 @@
       "accountTitle": "Stamps in your account",
       "accountText": "Sign in and the Pass will find them.",
       "deviceTitle": "Stamps on a device",
-      "deviceText": "Open the site where they are saved. No account needed."
+      "deviceText": "Open the site where they are saved. No account needed.",
+      "owned": {
+        "title": "Your gifts are ready",
+        "empty": "Your first season card and the next New Year are already yours.",
+        "ask": "What is waiting for you",
+        "poster": "A poster of your journey in two styles",
+        "member": "The “First season” card",
+        "card": "A card for friends",
+        "open": "My gifts"
+      }
     }
   },
   "pass": {
@@ -4180,6 +4190,12 @@
         "s2": "Choose a format: for stories or square.",
         "s3": "Download it or send it to friends right away."
       }
+    },
+    "year": {
+      "tag": "Planned",
+      "title": "Celebrations all year round",
+      "text": "We want to celebrate more than New Year together. We are working on other celebrations of the world to follow from country to country.",
+      "mail": "We will email you as soon as there is a date"
     }
   },
   "survey": {

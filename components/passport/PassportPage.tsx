@@ -445,7 +445,7 @@ export function PassportPage({
               </button>
               {PASS_AFTER ? (
                 <NextLink href={sitePath('gifts')} className={cn('t2f-focus t2f-press', s.btnSecondary)} data-action="my-gifts">
-                  <Icon name="ticket" size={18} />
+                  <Icon name="gift" size={18} />
                   {t('myGifts')}
                 </NextLink>
               ) : null}

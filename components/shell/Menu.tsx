@@ -271,7 +271,7 @@ export function MenuBody({
             onNavigate={navigate}
           />
           {PASS_AFTER && hasPass ? (
-            <Row href="/my-gifts/" icon="ticket" title={t('gifts')} current={here('/my-gifts/')} onNavigate={navigate} />
+            <Row href="/my-gifts/" icon="gift" title={t('gifts')} current={here('/my-gifts/')} onNavigate={navigate} />
           ) : null}
           <Row
             href="/schedule/"

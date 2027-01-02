@@ -198,7 +198,8 @@
       "receipt": "Recibo",
       "what": "Qué ofrece el pase",
       "more": "Más información",
-      "get": "Conseguir: $7"
+      "get": "Conseguir: $7",
+      "gifts": "Mis regalos"
     },
     "login": {
       "title": "Cómo inicias sesión",
@@ -1907,7 +1908,16 @@
       "accountTitle": "Sellos en tu cuenta",
       "accountText": "Inicia sesión y el pase los encontrará.",
       "deviceTitle": "Sellos en un dispositivo",
-      "deviceText": "Abre el sitio donde están guardados. No hace falta cuenta."
+      "deviceText": "Abre el sitio donde están guardados. No hace falta cuenta.",
+      "owned": {
+        "title": "Tus regalos están listos",
+        "empty": "Tu carné de la primera temporada y el próximo Año Nuevo ya son tuyos.",
+        "ask": "Qué te espera",
+        "poster": "Un póster de tu recorrido en dos estilos",
+        "member": "El carné «Primera temporada»",
+        "card": "Una tarjeta para tus amigos",
+        "open": "Mis regalos"
+      }
     }
   },
   "pass": {
@@ -4183,6 +4193,12 @@
         "s2": "Elige el formato: para historias o cuadrada.",
         "s3": "Descárgala o envíala enseguida a tus amigos."
       }
+    },
+    "year": {
+      "tag": "En preparación",
+      "title": "Fiestas durante todo el año",
+      "text": "Queremos celebrar juntos algo más que el Año Nuevo. Preparamos otras fiestas del mundo para vivirlas país a país.",
+      "mail": "Te escribiremos por correo en cuanto haya fecha"
     }
   },
   "survey": {

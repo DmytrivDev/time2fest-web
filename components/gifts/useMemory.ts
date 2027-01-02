@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useProfile } from '@/lib/api/hooks/auth';
 import { useStamps } from '@/lib/api/hooks/passport';
 import { getData } from '@/lib/data/load';
-import type { MemoryText } from '@/lib/passport/memoryImage';
+import type { MemberText, MemoryText } from '@/lib/passport/memoryImage';
 import { passportStamps, passportStats, type PassportStamp } from '@/lib/passport/passport';
 
 /** Тексти картки й плаката; множина - за мовою сторінки. */
@@ -27,6 +27,23 @@ export function useMemoryText(rows: readonly PassportStamp[], name: string): Mem
       ],
     };
   }, [rows, name, t]);
+}
+
+/** Тексти посвідчення «Перший сезон». */
+export function useMemberText(rows: readonly PassportStamp[], name: string): MemberText {
+  const t = useTranslations('myGifts');
+  return useMemo(
+    () => ({
+      kind: t('member.kind'),
+      title: t('member.title'),
+      result: rows.length ? t('member.result', { count: rows.length, countries: passportStats(rows, getData()).countries }) : '',
+      nameLabel: t('member.name'),
+      name,
+      untilLabel: t('member.until'),
+      until: t('member.untilDate'),
+    }),
+    [t, rows, name],
+  );
 }
 
 export function useMemoryRows(): { ready: boolean; rows: readonly PassportStamp[]; name: string } {

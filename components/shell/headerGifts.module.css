@@ -1,0 +1,19 @@
+/* Значок «Мої подарунки»: золоте число - це кількість подарунків, а не нове сповіщення. */
+.gifts .count {
+  background: var(--color-highlight);
+  color: var(--color-background);
+}
+@media (min-width: 768px) {
+  .gifts .count {
+    top: 1px;
+    left: 27px;
+  }
+}
+@media (max-width: 767.98px) {
+  .gifts {
+    order: -3;
+  }
+  .gifts ~ [data-action='header-schedule'] {
+    display: none;
+  }
+}

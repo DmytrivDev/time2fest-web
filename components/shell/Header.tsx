@@ -11,6 +11,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { notifActions, useUnreadNotifCount, useUnreadPassportIds } from '@/lib/api/hooks/notifications';
 import { IS_DEMO_BUILD } from '@/lib/env';
 import { HeaderDock } from './HeaderDock';
+import { HeaderGifts } from './HeaderGifts';
 import type { HeaderCelebrationProps } from './HeaderCelebration';
 import styles from './header.module.css';
 
@@ -277,6 +278,8 @@ export function Header({
             ) : null}
           </button>
           <span aria-hidden="true" className={styles.sep} />
+          {/* Після свята з пасом - «Мої подарунки» з їхнім числом (власник 2027-01-02). */}
+          {SITE && PASS_AFTER && hasPass ? <HeaderGifts current={here('/my-gifts/')} /> : null}
           {/* З пасом - швидкий вхід у «Мій графік» ліворуч від аватара (власник 2026-12-27). */}
           {hasPass ? (
             <NextLink

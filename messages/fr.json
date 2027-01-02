@@ -198,7 +198,8 @@
       "receipt": "Reçu",
       "what": "Ce qu’offre le Pass",
       "more": "En savoir plus",
-      "get": "Obtenir : $7"
+      "get": "Obtenir : $7",
+      "gifts": "Mes cadeaux"
     },
     "login": {
       "title": "Comment tu te connectes",
@@ -1907,7 +1908,16 @@
       "accountTitle": "Tampons dans ton compte",
       "accountText": "Connecte-toi et le Pass les retrouvera.",
       "deviceTitle": "Tampons sur un appareil",
-      "deviceText": "Ouvre le site là où ils sont enregistrés. Sans compte."
+      "deviceText": "Ouvre le site là où ils sont enregistrés. Sans compte.",
+      "owned": {
+        "title": "Tes cadeaux sont prêts",
+        "empty": "Ta carte de la première saison et le prochain Nouvel An sont déjà à toi.",
+        "ask": "Ce qui t’attend",
+        "poster": "Une affiche de ton parcours en deux styles",
+        "member": "La carte « Première saison »",
+        "card": "Une carte pour tes amis",
+        "open": "Mes cadeaux"
+      }
     }
   },
   "pass": {
@@ -4183,6 +4193,12 @@
         "s2": "Choisis le format : pour les stories ou carrée.",
         "s3": "Télécharge-la ou envoie-la tout de suite à tes amis."
       }
+    },
+    "year": {
+      "tag": "En préparation",
+      "title": "Des fêtes toute l’année",
+      "text": "Nous voulons fêter ensemble plus que le Nouvel An. Nous préparons d’autres fêtes du monde, à suivre de pays en pays.",
+      "mail": "Nous t’écrirons par e-mail dès qu’il y aura une date"
     }
   },
   "survey": {

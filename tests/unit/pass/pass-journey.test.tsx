@@ -9,6 +9,7 @@ vi.mock('@/lib/api/hooks/auth', () => ({ useSession: () => ({ session: st.sessio
 vi.mock('@/lib/api/hooks/site', () => ({ useSitePrices: () => ({ pass: 7 }) }));
 vi.mock('@/lib/time/TimeProvider', () => ({ useNow: () => st.now }));
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string, v?: object) => (v ? `${k} ${JSON.stringify(v)}` : k) }));
+vi.mock('@/components/pass/PassOwned', () => ({ PassOwned: () => <div data-testid="owned" /> }));
 import { PassJourney } from '@/components/pass/PassJourney';
 
 const stamp = (eventId: string, countryIso: string) => ({ eventId, countryIso, cityName: '', illustrationId: '', grantedAt: 1, presenceSource: 'room' });
@@ -44,12 +45,21 @@ describe('PassJourney', () => {
     expect(['deviceStamps', 'deviceEmpty'].filter((k) => screen.queryByText(k))).toEqual(device ? [device] : []);
   });
   it.each([
-    ['з пасом', () => (st.session = { hasPass: true, user: {} })],
     ['сесія ще невідома', () => (st.session = null)],
     ['продаж закінчився', () => (st.now = Date.parse('2027-01-15T00:00:00Z'))],
   ])('%s - блока немає', (_, set) => {
     set();
     const { container } = render(<PassJourney />);
     expect(container.innerHTML).toBe('');
+  });
+  it.each([
+    ['продаж триває', '2027-01-02T00:00:00Z'],
+    ['продаж закінчився', '2027-02-01T00:00:00Z'],
+  ])('з пасом - подарунки замість вітрини: %s', async (_, now) => {
+    st.session = { hasPass: true, user: {} };
+    st.now = Date.parse(now);
+    const { container } = render(<PassJourney />);
+    expect(await screen.findByTestId('owned')).toBeTruthy();
+    expect(container.querySelector('[data-action="journey-pass"]')).toBeNull();
   });
 });

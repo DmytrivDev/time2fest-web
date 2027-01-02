@@ -8,6 +8,8 @@
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Swag } from '@/components/pass/Garland';
+import o from '@/components/pass/PassOwned.module.css';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
@@ -31,11 +33,9 @@ import {
   type CardFormat,
   type PosterStyle,
 } from '@/lib/passport/memoryImage';
-import { getData } from '@/lib/data/load';
-import { passportStats } from '@/lib/passport/passport';
 import { saleOpenAt } from '@/lib/pass/sale';
 import { useNow } from '@/lib/time/TimeProvider';
-import { useImage, useMemoryRows, useMemoryText } from './useMemory';
+import { useImage, useMemberText, useMemoryRows, useMemoryText } from './useMemory';
 import s from './gifts.module.css';
 
 const FILES = { story: 'time2fest-card-story.png', square: 'time2fest-card-square.png', garland: 'time2fest-poster-garlands', paper: 'time2fest-poster-paper-map', member: 'time2fest-first-season.png' } as const;
@@ -140,18 +140,7 @@ function Gifts() {
   const task = useTask();
   const has = rows.length > 0;
 
-  const memberText = useMemo(
-    () => ({
-      kind: t('member.kind'),
-      title: t('member.title'),
-      result: has ? t('member.result', { count: rows.length, countries: passportStats(rows, getData()).countries }) : '',
-      nameLabel: t('member.name'),
-      name,
-      untilLabel: t('member.until'),
-      until: t('member.untilDate'),
-    }),
-    [t, rows, has, name],
-  );
+  const memberText = useMemberText(rows, name);
   const member = useImage(useCallback(() => buildMember(memberText), [memberText]));
   const garland = useImage(useMemo(() => (has ? () => buildPoster('garland', rows, text) : null), [has, rows, text]));
   const paper = useImage(useMemo(() => (has ? () => buildPoster('paper', rows, text) : null), [has, rows, text]));
@@ -338,6 +327,28 @@ function Gifts() {
             <Icon name="calendar" size={18} />
             {t('next.calendar')}
           </button>
+        </div>
+      </section>
+
+      {/* Інші свята року (власник 2027-01-02): у планах, тож ні назв, ні дат. */}
+      <section className={s.sec} aria-labelledby="gifts-year" data-block="gifts-year">
+        <div className={o.year}>
+          <div className={o.wires} aria-hidden="true">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <span key={i}>
+                <Swag />
+              </span>
+            ))}
+          </div>
+          <span className={o.tag}>{t('year.tag')}</span>
+          <h2 id="gifts-year" className={o.yearTitle}>
+            {t('year.title')}
+          </h2>
+          <p className={o.yearText}>{t('year.text')}</p>
+          <p className={o.mail}>
+            <Icon name="envelope" size={22} />
+            {t('year.mail')}
+          </p>
         </div>
       </section>
     </>
